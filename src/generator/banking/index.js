@@ -13,6 +13,7 @@ import { generateTransactions } from '../transactions.js';
 import { balanceBudget } from '../budget.js';
 import { generateStandingOrders } from '../standing-orders.js';
 import { generateDirectDebits } from '../direct-debits.js';
+import { applyLoans } from '../loans.js';
 import { generateBeneficiaries } from '../beneficiaries.js';
 import { buildCrossLfiSelfBeneficiaries, computeCrossLfiLedger } from '../multi-lfi.js';
 import { generateScheduledPayments } from '../scheduled-payments.js';
@@ -230,7 +231,11 @@ export function buildBankingBundle({ persona, lfi, seed, pools, now = DEFAULT_NO
   // floor, funded secondary accounts, nothing before an account opened.
   // Runs before balances, statements and enrichment so they all agree.
   const budgeted = balanceBudget({ persona, accounts, transactions, now });
-  transactions.splice(0, transactions.length, ...budgeted);
+  transactions.splice(
+    0,
+    transactions.length,
+    ...applyLoans({ persona, accounts, transactions: budgeted, now }),
+  );
 
   const balances = generateBalances({ accounts, transactions, now });
 

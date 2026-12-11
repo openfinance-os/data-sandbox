@@ -75,6 +75,12 @@ fixed_commitments:
     purpose: insurance_premium_corporate
     amount_aed: 48000
     schedule: monthly_15
+  # Repays the term-finance account (accounts[3]); src/generator/loans.js
+  # credits each instalment to it.
+  - kind: standing_order
+    purpose: term_finance_repayment
+    amount_aed: 250000
+    schedule: monthly_20
 
 spend_profile:
   groceries_aed_per_month_band: [0, 0]

@@ -9,6 +9,7 @@ import { rngInt } from '../prng.js';
 import { drawIban, drawCounterpartyBank } from './identity.js';
 import { pickFootprintBankForPurpose } from './multi-lfi.js';
 import { collectionsFor } from './direct-debits.js';
+import { loanPurposeFor } from './loans.js';
 
 // Listed only where the ledger pays it; first and last payments come from
 // the ledger. rng draws are kept either way.
@@ -33,7 +34,10 @@ export function generateStandingOrders({ persona, accounts, rng, pools, now, tra
       const counterpartyBank =
         pickFootprintBankForPurpose(persona, c.purpose, pools.counterpartyBanks) ??
         drawCounterpartyBank(rng, pools.counterpartyBanks);
-      const creditorIban = drawIban(rng, pools.ibans, counterpartyBank);
+      const loan = accounts.find((a) => loanPurposeFor(persona, a) === c.purpose);
+      const drawnIban = drawIban(rng, pools.ibans, counterpartyBank);
+      const creditorIban =
+        loan?.AccountIdentifiers?.find((x) => x.SchemeName === 'IBAN')?.Identification ?? drawnIban;
       const paid = collectionsFor(transactions, acc.AccountId, c.purpose);
       if (!paid.length) continue;
       const nextPayment = nextOccurrence(now, day);
@@ -62,7 +66,9 @@ export function generateStandingOrders({ persona, accounts, rng, pools, now, tra
         // BIC stem from the pool gives bank-distinctive Identification.
         CreditorAgent: {
           SchemeName: 'BICFI',
-          Identification: counterpartyBank.bic ?? creditorIban.slice(0, 8),
+          Identification: loan
+            ? loan.Servicer.Identification
+            : (counterpartyBank.bic ?? creditorIban.slice(0, 8)),
         },
         CreditorAccount: [{ SchemeName: 'IBAN', Identification: creditorIban }],
       });

@@ -1970,8 +1970,8 @@
         "month": "2026-04",
         "referenceDate": "2026-05-01T00:00:00.000Z",
         "status": "insufficient-evidence",
-        "unknownClassificationCount": 60,
-        "bookedCount": 68,
+        "unknownClassificationCount": 61,
+        "bookedCount": 69,
         "method": "Booked credits with Flags.Payroll; booked debits with Flags.StandingOrder or Flags.DirectDebit. Historical observations only.",
         "limitations": [
           "Other income or obligations may be unrecognised.",
@@ -2138,8 +2138,8 @@
         "month": "2026-04",
         "referenceDate": "2026-05-01T00:00:00.000Z",
         "status": "insufficient-evidence",
-        "unknownClassificationCount": 60,
-        "bookedCount": 68,
+        "unknownClassificationCount": 61,
+        "bookedCount": 69,
         "method": "Booked credits with Flags.Payroll; booked debits with Flags.StandingOrder or Flags.DirectDebit. Historical observations only.",
         "limitations": [
           "Other income or obligations may be unrecognised.",
@@ -2306,8 +2306,8 @@
         "month": "2026-04",
         "referenceDate": "2026-05-01T00:00:00.000Z",
         "status": "insufficient-evidence",
-        "unknownClassificationCount": 68,
-        "bookedCount": 68,
+        "unknownClassificationCount": 69,
+        "bookedCount": 69,
         "method": "Booked credits with Flags.Payroll; booked debits with Flags.StandingOrder or Flags.DirectDebit. Historical observations only.",
         "limitations": [
           "Other income or obligations may be unrecognised.",
