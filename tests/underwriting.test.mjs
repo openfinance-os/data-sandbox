@@ -55,6 +55,44 @@ describe('underwriting calculator — EXP-18', () => {
     expect(r.dbr.value).toBeLessThan(0.6);
   });
 
+  it('Sara (median, no Payroll flag) — Fallback A finds the salary, not a busy day', () => {
+    // Regression: Fallback A used to group credits by calendar day, pick the
+    // busiest day and divide its sum by 12. Card repayments sharing day 27
+    // won, giving 8,333 income and a 106% DBR.
+    for (const lfi of ['median', 'sparse']) {
+      const b = bundleFor('salaried_expat_mid', lfi);
+      const r = computeUnderwriting(b, NOW);
+      expect(r.income.source, `lfi=${lfi}`).toBe('fallback-a');
+      expect(r.income.value, `lfi=${lfi}`).toBeGreaterThan(20000);
+      expect(r.income.value, `lfi=${lfi}`).toBeLessThan(30000);
+      expect(r.dbr.value, `lfi=${lfi}`).toBeLessThan(0.6);
+      const amounts = r.income.contributors.map((c) => Number(c.Amount.Amount));
+      expect(Math.max(...amounts) / Math.min(...amounts)).toBeLessThan(1.25);
+      const months = new Set(r.income.contributors.map((c) => c.BookingDateTime.slice(0, 7)));
+      expect(months.size).toBe(r.income.contributors.length);
+    }
+  });
+
+  it('Fallback A agrees with the Payroll path for salaried personas', () => {
+    for (const id of ['salaried_expat_mid', 'salaried_emirati_affluent', 'hnw_intl_multi']) {
+      const rich = computeImpliedIncome(bundleFor(id, 'rich').transactions, NOW);
+      const sparse = computeImpliedIncome(bundleFor(id, 'sparse').transactions, NOW);
+      expect(rich.source, id).toBe('primary');
+      expect(sparse.source, id).toBe('fallback-a');
+      expect(Math.abs(sparse.value - rich.value) / rich.value, id).toBeLessThan(0.1);
+    }
+  });
+
+  it('Salary has one employer and one payer IBAN across the history', () => {
+    const b = bundleFor('salaried_expat_mid', 'rich');
+    const salaries = b.transactions.filter(
+      (t) => Array.isArray(t.Flags) && t.Flags.includes('Payroll'),
+    );
+    expect(salaries.length).toBeGreaterThanOrEqual(12);
+    expect(new Set(salaries.map((t) => t.DebtorAccount?.Name)).size).toBe(1);
+    expect(new Set(salaries.map((t) => t.DebtorAccount?.Identification)).size).toBe(1);
+  });
+
   it('Senior — low-volume guard triggers under all LFI profiles', () => {
     for (const lfi of ['rich', 'median', 'sparse']) {
       const b = bundleFor('senior_retiree', lfi);

@@ -31,6 +31,19 @@ For end users: the fastest way to try J1 is **Claude.ai → Customize → Connec
 
 ## Install
 
+> **Not on npm yet.** `npx -y @openfinance-os/sandbox-mcp` will fail until the
+> first release is published. Until then, use the hosted endpoint below or run
+> from a clone:
+>
+> ```sh
+> git clone https://github.com/openfinance-os/data-sandbox.git && cd data-sandbox
+> npm ci && npm run build:fixtures
+> node packages/sandbox-mcp/src/index.mjs --help
+> ```
+>
+> In the commands below, replace `npx -y @openfinance-os/sandbox-mcp` with
+> `node /path/to/data-sandbox/packages/sandbox-mcp/src/index.mjs`.
+
 ```sh
 npx -y @openfinance-os/sandbox-mcp --help
 ```
