@@ -66,9 +66,8 @@ export function generateStandingOrders({ persona, accounts, rng, pools, now, tra
         // BIC stem from the pool gives bank-distinctive Identification.
         CreditorAgent: {
           SchemeName: 'BICFI',
-          Identification: loan
-            ? loan.Servicer.Identification
-            : (counterpartyBank.bic ?? creditorIban.slice(0, 8)),
+          Identification:
+            loan?._meta.servicerBic ?? counterpartyBank.bic ?? creditorIban.slice(0, 8),
         },
         CreditorAccount: [{ SchemeName: 'IBAN', Identification: creditorIban }],
       });

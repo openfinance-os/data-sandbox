@@ -248,11 +248,8 @@ export function buildBankingBundle({ persona, lfi, seed, pools, now = DEFAULT_NO
     transactions,
   });
   const directDebits = generateDirectDebits({ persona, accounts, rng, transactions });
-  // Phase D-lite (D-14): build cross-LFI self-beneficiaries FIRST so we
-  // know which banks they reserve, then exclude those banks from the
-  // regular-beneficiary draw — the rendered bundle's multi-bank surface
-  // stays visually distinct (no coincidental overlap between a regular
-  // beneficiary and a self-to-<role> link).
+  // D-14: self-beneficiaries first; their banks are excluded from the
+  // regular beneficiary draw so the two never overlap.
   const crossLfiSelfBeneficiaries = buildCrossLfiSelfBeneficiaries({
     persona,
     accounts,
@@ -281,13 +278,9 @@ export function buildBankingBundle({ persona, lfi, seed, pools, now = DEFAULT_NO
   const partyResult = generateParties({ persona: enrichedPersona, accounts, identity, rng, now });
   const statements = generateStatements({ accounts, transactions, rng, now });
 
-  // Phase R1.5 — transaction enrichment sidecar. Computed BEFORE
-  // applyLfiProfile() so the sidecar is LFI-independent and stays
-  // complete even when Sparse redacts MerchantDetails out of the wire
-  // payload. The bundle carries it as the underscore-prefixed key
-  // `_enrichment` — strips on export per the standard convention in
-  // src/ui/export.js, and the fixture-package builder + stage-site
-  // pipe it through to a separate per-(persona, seed) sidecar URL.
+  // R1.5 enrichment sidecar, built before applyLfiProfile() so it stays
+  // complete under Sparse. `_enrichment` is stripped on export and staged
+  // as its own per-(persona, seed) file.
   const enrichment = buildEnrichment(transactions);
 
   const bundle = {

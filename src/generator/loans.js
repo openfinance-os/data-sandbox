@@ -1,6 +1,6 @@
 // Loan and mortgage accounts carry an outstanding (debit) balance, and each
 // repayment the current account pays is credited to the loan on the same day.
-// Savings accounts earn a monthly interest credit. Runs after ./budget.js and
+// Savings accounts earn a quarterly interest credit. Runs after ./budget.js and
 // before balances, statements and enrichment.
 
 import { attachBankTransactionCode } from './banking/transaction-codes.js';
@@ -75,9 +75,7 @@ export function applyLoans({ persona, accounts, transactions, now }) {
         }),
       );
     }
-    // Outstanding at `now` = monthly repayment x months left on the term
-    // (principal only). Without a repayment in the ledger, the drawn opening
-    // figure stands in for one month.
+    // Outstanding now = repayment x months left (principal only).
     const monthly = paid.length
       ? minorUnits(paid.at(-1).Amount.Amount, loan.Currency)
       : minorUnits(loan._meta.openingBalance, loan.Currency);
@@ -88,8 +86,8 @@ export function applyLoans({ persona, accounts, transactions, now }) {
   return out;
 }
 
-// 3% a year, credited on the last day of each month the account was open,
-// compounding on the opening balance. Booked at 23:00 UTC.
+// 3% a year, credited at each quarter end the account was open, compounding
+// on the opening balance. Booked at 23:00 UTC.
 function savingsInterest(account, now) {
   const out = [];
   let balance = minorUnits(account._meta.openingBalance, account.Currency);
@@ -101,8 +99,8 @@ function savingsInterest(account, now) {
     d.setUTCHours(23, 0, 0, 0);
     if (d >= end) break;
     const at = d.toISOString().replace(/\.\d{3}Z$/, 'Z');
-    const interest = Math.round(balance * 0.0025);
-    if (d > opened && interest > 0) {
+    const interest = Math.round(balance * 0.0075);
+    if (d.getUTCMonth() % 3 === 2 && d > opened && interest > 0) {
       balance += interest;
       out.push(
         attachBankTransactionCode({

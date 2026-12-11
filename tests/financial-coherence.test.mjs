@@ -171,3 +171,34 @@ describe('mandates match the ledger', () => {
     }
   }
 });
+
+describe('loan and savings accounts carry ledger activity', () => {
+  for (const persona of personas) {
+    it(`${persona.persona_id}: loans owe money and every repayment leaves a current account`, () => {
+      const b = buildBundle({ persona, lfi: 'rich', seed: persona.default_seed ?? 4729, pools });
+      for (const acc of b.accounts) {
+        const kind = acc._meta.kind;
+        if (!['Mortgage', 'Finance', 'Savings'].includes(kind)) continue;
+        const bal = b.balances.find((x) => x._accountId === acc.AccountId);
+        const txs = b.transactions.filter((t) => t._accountId === acc.AccountId);
+        expect(txs.length, acc.AccountId).toBeGreaterThan(0);
+        if (kind === 'Savings') {
+          expect(bal.CreditDebitIndicator, acc.AccountId).toBe('Credit');
+          continue;
+        }
+        expect(bal.CreditDebitIndicator, acc.AccountId).toBe('Debit');
+        for (const t of txs) {
+          const source = b.transactions.find(
+            (s) =>
+              s._accountId !== acc.AccountId &&
+              s.CreditDebitIndicator === 'Debit' &&
+              s.BookingDateTime === t.BookingDateTime &&
+              s.Amount.Amount === t.Amount.Amount &&
+              s._commitment,
+          );
+          expect(source, t.TransactionId).toBeTruthy();
+        }
+      }
+    });
+  }
+});

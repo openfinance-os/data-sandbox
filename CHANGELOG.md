@@ -19,6 +19,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follo
 - A new gate in `tests/financial-coherence.test.mjs` checks this for every
   banking persona at every LFI profile.
 
+### Fixed — loan, mortgage and savings accounts are no longer empty shells
+
+- Mortgage and finance accounts now show an outstanding **debit** balance (the
+  monthly repayment times the months left on a 25-year or 5-year term,
+  principal only) instead of a small credit. Each repayment the current
+  account pays is credited to the loan on the same day, and the repayment
+  standing order pays the loan account's own IBAN. Yousef's mortgage now owes
+  about AED 2.93m and shows 24 repayments.
+- Savings accounts earn a quarterly interest credit (3% a year), so they are
+  no longer frozen at their opening balance. The quarterly cadence keeps the
+  senior persona under the EXP-18 low-volume floor.
+- `corporate_treasury_listed` gains the AED 250,000 monthly term-finance
+  repayment its finance account was missing.
+- To stay inside the EXP-24 page-weight budgets, a few long historical comment
+  blocks in the generator were shortened. Behaviour is unchanged.
+
 ### Fixed — underwriting income, salary payer, stale install copy
 
 - Underwriting Fallback A (no Payroll flag, so Median and Sparse) now follows
