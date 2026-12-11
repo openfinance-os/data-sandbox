@@ -136,3 +136,38 @@ function nextMonth(yyyyMm) {
   const [y, m] = yyyyMm.split('-').map(Number);
   return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`;
 }
+
+describe('mandates match the ledger', () => {
+  for (const persona of personas) {
+    for (const lfi of LFIS) {
+      it(`${persona.persona_id} · ${lfi}: direct debits and standing orders are paid in the ledger`, () => {
+        const b = buildBundle({ persona, lfi, seed: persona.default_seed ?? 4729, pools });
+        const paid = (accountId, purposeName) =>
+          b.transactions.filter(
+            (t) =>
+              t._accountId === accountId &&
+              t.Status === 'Booked' &&
+              t.CreditDebitIndicator === 'Debit' &&
+              t._commitment &&
+              t._commitment.replace(/_/g, ' ').toLowerCase() === purposeName.toLowerCase(),
+          );
+        for (const dd of b.directDebits) {
+          const txs = paid(dd._accountId, dd.Name);
+          expect(txs.length, dd.DirectDebitId).toBeGreaterThan(0);
+          const last = txs.reduce((x, y) => (y.BookingDateTime > x.BookingDateTime ? y : x));
+          expect(dd.PreviousPaymentAmount, dd.DirectDebitId).toEqual(last.Amount);
+          if (dd.PreviousPaymentDateTime) {
+            expect(dd.PreviousPaymentDateTime, dd.DirectDebitId).toBe(last.BookingDateTime);
+          }
+        }
+        for (const so of b.standingOrders) {
+          const txs = paid(so._accountId, so.CreditorReference.replace(/_/g, ' '));
+          expect(txs.length, so.StandingOrderId).toBeGreaterThan(0);
+          const last = txs.reduce((x, y) => (y.BookingDateTime > x.BookingDateTime ? y : x));
+          expect(so.LastPaymentAmount, so.StandingOrderId).toEqual(last.Amount);
+          expect(so.NextPaymentDateTime > (b.nowIso ?? '')).toBe(true);
+        }
+      });
+    }
+  }
+});

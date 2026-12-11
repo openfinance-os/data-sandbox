@@ -795,6 +795,7 @@ function makeFixedCommitment({ rng, account, date, amount, purpose, kind, txStat
     SubTransactionType: 'Repayments',
     Flags: [kind === 'standing_order' ? 'StandingOrder' : 'DirectDebit'],
     _v: rng(),
+    _commitment: purpose,
   });
 }
 

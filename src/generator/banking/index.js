@@ -240,8 +240,9 @@ export function buildBankingBundle({ persona, lfi, seed, pools, now = DEFAULT_NO
     rng,
     pools: { counterpartyBanks: p.counterpartyBanks, ibans: p.ibans },
     now,
+    transactions,
   });
-  const directDebits = generateDirectDebits({ persona, accounts, rng, now });
+  const directDebits = generateDirectDebits({ persona, accounts, rng, transactions });
   // Phase D-lite (D-14): build cross-LFI self-beneficiaries FIRST so we
   // know which banks they reserve, then exclude those banks from the
   // regular-beneficiary draw — the rendered bundle's multi-bank surface
