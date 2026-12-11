@@ -8,15 +8,15 @@
 import { rngInt } from '../prng.js';
 import { drawIban, drawCounterpartyBank } from './identity.js';
 import { pickFootprintBankForPurpose } from './multi-lfi.js';
+import { collectionsFor } from './direct-debits.js';
+import { loanPurposeFor } from './loans.js';
 
-export function generateStandingOrders({ persona, accounts, rng, pools, now }) {
+// Listed only where the ledger pays it; first and last payments come from
+// the ledger. rng draws are kept either way.
+export function generateStandingOrders({ persona, accounts, rng, pools, now, transactions }) {
   const out = [];
   const currentAccounts = accounts.filter((a) => a._meta.kind === 'CurrentAccount');
-  // Phase 2.2 — per-slot commitment routing. If ANY fixed_commitment
-  // declares at_slot, all routing flows through it: each commitment
-  // appears only on the CurrentAccount whose slotKey matches the
-  // commitment's at_slot. Untagged personas (SME) keep the legacy
-  // behaviour: every commitment appears on every CurrentAccount.
+  // If any commitment declares at_slot, each routes to its slot's account.
   const hasAtSlotCommitments = (persona.fixed_commitments ?? []).some((c) => c.at_slot != null);
   for (const acc of currentAccounts) {
     const accSlot = acc._meta?.slotKey ?? null;
@@ -25,25 +25,25 @@ export function generateStandingOrders({ persona, accounts, rng, pools, now }) {
       if (hasAtSlotCommitments) return c.at_slot === accSlot;
       return true;
     });
-    sos.forEach((c, i) => {
+    let n = 0;
+    for (const c of sos) {
       const day = parseScheduleDay(c.schedule);
-      if (day == null) return;
+      if (day == null) continue;
       const amount = c.amount_aed ?? rngInt(rng, c.amount_aed_band[0], c.amount_aed_band[1] + 1);
-      // Slice 4 (D-14): if the SO's purpose maps to a footprint role
-      // declared by the persona, route the CreditorAgent through a
-      // candidate bank from that role's slot — so e.g. a zakat-distribution
-      // SO points at an Islamic bank, a trade_finance SO at a foreign-
-      // branch wholesale bank. Otherwise fall back to the random pool
-      // draw (preserves the existing default behaviour).
+      // D-14: a purpose tied to a footprint role pays a bank from that slot.
       const counterpartyBank =
         pickFootprintBankForPurpose(persona, c.purpose, pools.counterpartyBanks) ??
         drawCounterpartyBank(rng, pools.counterpartyBanks);
-      const creditorIban = drawIban(rng, pools.ibans, counterpartyBank);
-      const firstPayment = monthsAgoAtDay(now, 24, day);
+      const loan = accounts.find((a) => loanPurposeFor(persona, a) === c.purpose);
+      const drawnIban = drawIban(rng, pools.ibans, counterpartyBank);
+      const creditorIban =
+        loan?.AccountIdentifiers?.find((x) => x.SchemeName === 'IBAN')?.Identification ?? drawnIban;
+      const paid = collectionsFor(transactions, acc.AccountId, c.purpose);
+      if (!paid.length) continue;
       const nextPayment = nextOccurrence(now, day);
       out.push({
         _accountId: acc.AccountId,
-        StandingOrderId: `${acc.AccountId}-so-${String(i + 1).padStart(2, '0')}`,
+        StandingOrderId: `${acc.AccountId}-so-${String(++n).padStart(2, '0')}`,
         // AEStandingOrder spec field is `CreditorReference` (not `Reference`).
         CreditorReference: c.purpose,
         // The purpose-as-name lives at the AEStandingOrder.AccountHolderName
@@ -52,12 +52,12 @@ export function generateStandingOrders({ persona, accounts, rng, pools, now }) {
         // and disallows Name.
         AccountHolderName: prettyPurpose(c.purpose),
         Frequency: `IntervalMonthDay:1:${day}`,
-        FirstPaymentDateTime: isoOf(firstPayment),
+        FirstPaymentDateTime: paid[0].BookingDateTime,
         NextPaymentDateTime: isoOf(nextPayment),
         StandingOrderStatusCode: 'Active',
-        FirstPaymentAmount: amountObj(amount, acc.Currency),
+        FirstPaymentAmount: { ...paid[0].Amount },
         NextPaymentAmount: amountObj(amount, acc.Currency),
-        LastPaymentAmount: amountObj(amount, acc.Currency),
+        LastPaymentAmount: { ...paid.at(-1).Amount },
         FinalPaymentAmount: amountObj(amount, acc.Currency),
         // AEStandingOrder.CreditorAgent uses
         // AEBranchAndFinancialInstitutionIdentification5_1, which is locked
@@ -66,11 +66,12 @@ export function generateStandingOrders({ persona, accounts, rng, pools, now }) {
         // BIC stem from the pool gives bank-distinctive Identification.
         CreditorAgent: {
           SchemeName: 'BICFI',
-          Identification: counterpartyBank.bic ?? creditorIban.slice(0, 8),
+          Identification:
+            loan?._meta.servicerBic ?? counterpartyBank.bic ?? creditorIban.slice(0, 8),
         },
         CreditorAccount: [{ SchemeName: 'IBAN', Identification: creditorIban }],
       });
-    });
+    }
   }
   return out;
 }
@@ -82,19 +83,11 @@ function parseScheduleDay(schedule) {
   const m = /^monthly_(\d{1,2})$/.exec(schedule);
   return m ? parseInt(m[1], 10) : null;
 }
-function monthsAgoAtDay(now, months, day) {
-  const d = new Date(now.getTime());
-  // setUTCDate before setUTCMonth so a month-end `now` can't overflow.
-  d.setUTCDate(Math.min(day, 28));
-  d.setUTCMonth(d.getUTCMonth() - months);
-  d.setUTCHours(11, 0, 0, 0);
-  return d;
-}
 function nextOccurrence(now, day) {
   const d = new Date(now.getTime());
   d.setUTCDate(Math.min(day, 28));
-  d.setUTCMonth(d.getUTCMonth() + 1);
   d.setUTCHours(11, 0, 0, 0);
+  if (d <= now) d.setUTCMonth(d.getUTCMonth() + 1);
   return d;
 }
 function isoOf(date) {

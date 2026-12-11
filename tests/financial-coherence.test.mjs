@@ -136,3 +136,69 @@ function nextMonth(yyyyMm) {
   const [y, m] = yyyyMm.split('-').map(Number);
   return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`;
 }
+
+describe('mandates match the ledger', () => {
+  for (const persona of personas) {
+    for (const lfi of LFIS) {
+      it(`${persona.persona_id} · ${lfi}: direct debits and standing orders are paid in the ledger`, () => {
+        const b = buildBundle({ persona, lfi, seed: persona.default_seed ?? 4729, pools });
+        const paid = (accountId, purposeName) =>
+          b.transactions.filter(
+            (t) =>
+              t._accountId === accountId &&
+              t.Status === 'Booked' &&
+              t.CreditDebitIndicator === 'Debit' &&
+              t._commitment &&
+              t._commitment.replace(/_/g, ' ').toLowerCase() === purposeName.toLowerCase(),
+          );
+        for (const dd of b.directDebits) {
+          const txs = paid(dd._accountId, dd.Name);
+          expect(txs.length, dd.DirectDebitId).toBeGreaterThan(0);
+          const last = txs.reduce((x, y) => (y.BookingDateTime > x.BookingDateTime ? y : x));
+          expect(dd.PreviousPaymentAmount, dd.DirectDebitId).toEqual(last.Amount);
+          if (dd.PreviousPaymentDateTime) {
+            expect(dd.PreviousPaymentDateTime, dd.DirectDebitId).toBe(last.BookingDateTime);
+          }
+        }
+        for (const so of b.standingOrders) {
+          const txs = paid(so._accountId, so.CreditorReference.replace(/_/g, ' '));
+          expect(txs.length, so.StandingOrderId).toBeGreaterThan(0);
+          const last = txs.reduce((x, y) => (y.BookingDateTime > x.BookingDateTime ? y : x));
+          expect(so.LastPaymentAmount, so.StandingOrderId).toEqual(last.Amount);
+          expect(so.NextPaymentDateTime > (b.nowIso ?? '')).toBe(true);
+        }
+      });
+    }
+  }
+});
+
+describe('loan and savings accounts carry ledger activity', () => {
+  for (const persona of personas) {
+    it(`${persona.persona_id}: loans owe money and every repayment leaves a current account`, () => {
+      const b = buildBundle({ persona, lfi: 'rich', seed: persona.default_seed ?? 4729, pools });
+      for (const acc of b.accounts) {
+        const kind = acc._meta.kind;
+        if (!['Mortgage', 'Finance', 'Savings'].includes(kind)) continue;
+        const bal = b.balances.find((x) => x._accountId === acc.AccountId);
+        const txs = b.transactions.filter((t) => t._accountId === acc.AccountId);
+        expect(txs.length, acc.AccountId).toBeGreaterThan(0);
+        if (kind === 'Savings') {
+          expect(bal.CreditDebitIndicator, acc.AccountId).toBe('Credit');
+          continue;
+        }
+        expect(bal.CreditDebitIndicator, acc.AccountId).toBe('Debit');
+        for (const t of txs) {
+          const source = b.transactions.find(
+            (s) =>
+              s._accountId !== acc.AccountId &&
+              s.CreditDebitIndicator === 'Debit' &&
+              s.BookingDateTime === t.BookingDateTime &&
+              s.Amount.Amount === t.Amount.Amount &&
+              s._commitment,
+          );
+          expect(source, t.TransactionId).toBeTruthy();
+        }
+      }
+    });
+  }
+});
