@@ -521,6 +521,9 @@ input:focus,
   padding-top: 4px;
   border-top: 1px dashed var(--border);
 }
+.lfi-compare-row[hidden] {
+  display: none;
+}
 .lfi-compare-row .control-label {
   font-size: 10px;
   color: var(--text-muted);

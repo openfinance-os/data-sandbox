@@ -5,6 +5,27 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follo
 
 ## [Unreleased]
 
+### Changed — explorer on phones, no redirect flash
+
+- On phones (≤760 px) the persona library and the endpoint tree collapse into
+  one-line "Customer · Change" and "Endpoint · Change" disclosures, and the seed,
+  language and numeral controls fold behind one "Seed and language" toggle. The
+  first payload now starts about 640 px down instead of about 1,350 px, the
+  transactions view no longer widens the page, and tap targets grow to 40 px
+  (80 under 24 px before, 12 after). Phone CSS lives in `src/phone.css` and the
+  behaviour in `src/ui/phone-layout.js`, loaded only at phone widths. Desktop is
+  unchanged.
+- The site root and `/integrate.html` redirect from a script in `<head>` before
+  anything paints, and keep the query string and hash. The "Continue to…" text
+  only shows without JavaScript.
+- The "Loading standards…" and "unknown" placeholders are gone; the spec pin fills
+  in once the spec loads.
+
+### Fixed
+
+- The "Compare with" row no longer shows when compare mode is off (its `display:
+  flex` overrode `hidden`).
+
 ### Changed — MCP server on `mcp.openfinance-os.org`
 
 - The hosted MCP endpoint is now published as `https://mcp.openfinance-os.org/mcp`,

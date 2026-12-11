@@ -17,7 +17,7 @@
 // non-staged tree where vendor/ doesn't exist, so the route-fulfill
 // is what supplies the module body.
 
-import { test, expect } from './_fixtures.mjs';
+import { test, expect, openPhoneNav } from './_fixtures.mjs';
 
 const FAKE_KEY = 'phc_e2e_test_stub_key';
 // Distinctive path the e2e harness routes; matches the production
@@ -118,6 +118,7 @@ test.describe('EXP-21 / EXP-22 analytics wire-up', () => {
     await page.waitForFunction(() => document.getElementById('coverage-pct')?.textContent !== '—');
     // Click around — without a key the SDK never loads, so still nothing
     // hits the wire.
+    await openPhoneNav(page);
     await page.locator('.nav-endpoint', { hasText: '/transactions' }).first().click();
     await page.locator('.field-name', { hasText: 'TransactionId' }).first().click();
     expect(ingestRequests).toEqual([]);
@@ -185,6 +186,7 @@ test.describe('EXP-21 / EXP-22 analytics wire-up', () => {
     await page.goto('/src/index.html?persona=salaried_expat_mid&lfi=median&seed=4729');
     await page.waitForFunction(() => document.getElementById('coverage-pct')?.textContent !== '—');
 
+    await openPhoneNav(page);
     await page.locator('.nav-endpoint', { hasText: '/transactions' }).first().click();
     await page.locator('.field-name', { hasText: 'TransactionId' }).first().click();
     await page.locator('#view-raw').click();
@@ -341,6 +343,7 @@ test.describe('EXP-21 / EXP-22 analytics wire-up', () => {
     await configurePosthogStub(page);
     await page.goto('/src/index.html?persona=salaried_expat_mid&lfi=median&seed=4729');
     await page.waitForFunction(() => document.getElementById('coverage-pct')?.textContent !== '—');
+    await openPhoneNav(page);
     await page.locator('.nav-endpoint', { hasText: '/transactions' }).first().click();
     await page.locator('.field-name', { hasText: 'TransactionId' }).first().click();
 

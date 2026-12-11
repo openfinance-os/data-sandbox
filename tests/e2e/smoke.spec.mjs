@@ -5,7 +5,7 @@
 // Console / pageerror catcher is provided globally by `_fixtures.mjs` — any
 // console error fails the test.
 
-import { test, expect, loadPersona } from './_fixtures.mjs';
+import { test, expect, loadPersona, openPhoneNav, openPhonePersonas } from './_fixtures.mjs';
 import AxeBuilder from '@axe-core/playwright';
 
 test('renders Sara, switches endpoints, no console errors, axe-clean', async ({ page }) => {
@@ -18,6 +18,7 @@ test('renders Sara, switches endpoints, no console errors, axe-clean', async ({ 
   await expect(page.locator('#tour-overlay')).toHaveCount(0);
 
   // Persona list rendered.
+  await openPhonePersonas(page);
   await expect(page.locator('.persona-card').first()).toBeVisible();
   await expect(page.locator('.persona-card.active')).toHaveCount(1);
 
@@ -28,12 +29,14 @@ test('renders Sara, switches endpoints, no console errors, axe-clean', async ({ 
 
   // PR #5 — banking cold landing now defaults to Underwriting Summary;
   // navigate to /accounts explicitly to verify the spec table renders.
+  await openPhoneNav(page);
   await page.locator('.nav-endpoint', { hasText: '/accounts' }).first().click();
   await expect(page.locator('.payload-rendered table')).toBeVisible();
   await expect(page.locator('.field-name', { hasText: 'AccountId' }).first()).toBeVisible();
   expect(await page.locator('.pill-solid').count()).toBeGreaterThan(0);
 
   // Switch to transactions.
+  await openPhoneNav(page);
   await page.locator('.nav-endpoint', { hasText: '/transactions' }).first().click();
   await expect(page.locator('#endpoint-label')).toContainText('/transactions');
   const rowCount = await page.locator('.payload-rendered table tbody tr').count();
@@ -164,9 +167,11 @@ test('insurance domain renders motor persona, switches endpoints, no console err
   );
 
   // Active persona card is the motor one.
+  await openPhonePersonas(page);
   await expect(page.locator('.persona-card.active').first()).toBeVisible();
 
   // Insurance navigator is in place with the expected endpoint set.
+  await openPhoneNav(page);
   await expect(
     page.locator('.nav-endpoint', { hasText: '/motor-insurance-policies' }).first(),
   ).toBeVisible();
@@ -181,6 +186,7 @@ test('insurance domain renders motor persona, switches endpoints, no console err
   await expect(page.locator('.insurance-payload .field-name').first()).toBeVisible();
 
   // Click into the payment-details endpoint and verify the body re-renders.
+  await openPhoneNav(page);
   await page.locator('.nav-endpoint', { hasText: '/payment-details' }).first().click();
   await expect(page.locator('.insurance-payload')).toBeVisible();
 });
@@ -241,6 +247,7 @@ test('Compare-N/A banner appears on derived pseudo-endpoints — PR #7', async (
   await expect(banner).toContainText('Underwriting summary');
 
   // Navigate to a real spec endpoint → banner disappears, compare-pane renders.
+  await openPhoneNav(page);
   await page.locator('.nav-endpoint', { hasText: '/transactions' }).first().click();
   await expect(page.locator('.compare-na-banner')).toHaveCount(0);
   await expect(page.locator('.compare-pane')).toBeVisible();
@@ -248,6 +255,7 @@ test('Compare-N/A banner appears on derived pseudo-endpoints — PR #7', async (
 
 test('Stress-chip filter narrows the persona library', async ({ page }) => {
   await loadPersona(page);
+  await openPhonePersonas(page);
   const fullCount = await page.locator('.persona-card').count();
   // PR #4 — stress chips live inside the "More about this persona"
   // disclosure on every card. Open Khalid's card first, then click the
@@ -280,6 +288,7 @@ test('Monthly summary roll-up renders one row per month of activity on /transact
 
 test('Underwriting panel renders 4 signals — EXP-18', async ({ page }) => {
   await loadPersona(page);
+  await openPhoneNav(page);
   await page.locator('.nav-endpoint', { hasText: 'Underwriting summary' }).click();
   await expect(page.locator('.uw-panel')).toBeVisible();
   await expect(
@@ -294,6 +303,7 @@ test('Underwriting panel renders 4 signals — EXP-18', async ({ page }) => {
 
 test('Senior persona triggers low-volume guard — EXP-18', async ({ page }) => {
   await loadPersona(page, { persona: 'senior_retiree' });
+  await openPhoneNav(page);
   await page.locator('.nav-endpoint', { hasText: 'Underwriting summary' }).click();
   await expect(page.locator('.uw-guard')).toBeVisible();
   await expect(page.locator('.uw-guard')).toContainText('Low-volume guard');
@@ -307,6 +317,7 @@ test('collapsed nav-account stays collapsed across endpoint navigation (PR-13 Gr
 }) => {
   // hnw_multicurrency has multiple accounts, so collapse is meaningful.
   await loadPersona(page, { persona: 'hnw_multicurrency' });
+  await openPhoneNav(page);
   const accounts = page.locator('details.nav-account[data-account-id]');
   const count = await accounts.count();
   expect(count).toBeGreaterThanOrEqual(2);
@@ -320,6 +331,7 @@ test('collapsed nav-account stays collapsed across endpoint navigation (PR-13 Gr
   await target.locator('summary.nav-account-header').click();
   await expect(target).toHaveJSProperty('open', false);
   // Navigate to a different endpoint (re-renders the navigator).
+  await openPhoneNav(page);
   await page.locator('.nav-endpoint', { hasText: '/transactions' }).first().click();
   // The collapsed account stays collapsed.
   const same = page.locator(`details.nav-account[data-account-id="${targetId}"]`);
