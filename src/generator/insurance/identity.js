@@ -7,15 +7,10 @@
 
 import { drawName } from '../identity.js';
 import { MS_PER_DAY } from '../constants.js';
+import { NATIONALITY_BY_POOL, personFacts, syntheticEmiratesId } from '../person.js';
 
-// nationality_pool → ISO 3166-1 alpha-3 country code for Nationality field.
-// Picks a single representative country per pool (the spec only takes one).
-// Exported — the health/life/travel policy builders share it.
-export const NATIONALITY_BY_POOL = {
-  emirati: 'ARE',
-  expat_arab: 'EGY',
-  expat_indian: 'IND',
-};
+// nationality_pool → ISO 3166-1 alpha-3 code; shared with the policy builders.
+export { NATIONALITY_BY_POOL };
 
 export function isoDate(now, offsetDays) {
   const d = new Date(now.getTime() + offsetDays * MS_PER_DAY);
@@ -38,12 +33,14 @@ export function genUuid(rng) {
   return id;
 }
 
-export function genEmiratesId(rng) {
-  // Pattern: ^784-?[0-9]{4}-?[0-9]{7}-?[0-9]$ — emit dashed form.
-  const year = 1960 + Math.floor(rng() * 50);
+// Pattern ^784-?[0-9]{4}-?[0-9]{7}-?[0-9]$. Pass the holder's birth year
+// (or a DateOfBirth) so the ID agrees with it; three draws either way.
+export function genEmiratesId(rng, birth) {
+  const drawnYear = 1960 + Math.floor(rng() * 50);
   const seq = Math.floor(rng() * 9_999_999);
-  const check = Math.floor(rng() * 10);
-  return `784-${year}-${String(seq).padStart(7, '0')}-${check}`;
+  rng();
+  const year = birth ? Number(String(birth).slice(0, 4)) : drawnYear;
+  return syntheticEmiratesId(year, seq);
 }
 
 function genMobileNumber(rng) {
@@ -77,8 +74,19 @@ function emailLocal(given, surname) {
   return `${given}.${surname}`.toLowerCase().replace(/[^a-z0-9.+_-]/g, '');
 }
 
-export function generateInsuranceIdentity({ persona, names, rng, now }) {
+// Re-key a drawn ID to a holder's DateOfBirth, keeping its sequence number.
+export function withBirthYear(party) {
+  const id = party.Identity?.EmiratesId;
+  if (id && party.DateOfBirth) {
+    const seq = Number(id.EmiratesIdNumber.split('-')[2]);
+    id.EmiratesIdNumber = syntheticEmiratesId(Number(party.DateOfBirth.slice(0, 4)), seq);
+  }
+  return party;
+}
+
+export function generateInsuranceIdentity({ persona, names, rng, now, seed }) {
   const name = drawName(rng, names);
+  const person = personFacts({ persona, name, names, seed, now });
   const gender = rng() < 0.5 ? 'Male' : 'Female';
   const nationality = NATIONALITY_BY_POOL[persona.demographics.nationality_pool] ?? 'ARE';
 
@@ -113,5 +121,16 @@ export function generateInsuranceIdentity({ persona, names, rng, now }) {
     };
   }
 
+  // The same person on every line and in the banking /parties claims; the
+  // draws above still run so the rest of the line is unchanged.
+  Object.assign(policyHolder, {
+    Salutation: person.salutation,
+    Gender: person.gender,
+    DateOfBirth: person.dateOfBirth,
+    MobileNumber: person.mobile,
+    EmailAddress: person.email,
+    Address: [{ AddressLine: person.addressLine, Country: 'AE' }],
+  });
+  identity.EmiratesId.EmiratesIdNumber = person.emiratesId;
   return { name, policyHolder, identity };
 }

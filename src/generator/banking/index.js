@@ -14,6 +14,7 @@ import { balanceBudget } from '../budget.js';
 import { generateStandingOrders } from '../standing-orders.js';
 import { generateDirectDebits } from '../direct-debits.js';
 import { applyLoans } from '../loans.js';
+import { personFacts } from '../person.js';
 import { generateBeneficiaries } from '../beneficiaries.js';
 import { buildCrossLfiSelfBeneficiaries, computeCrossLfiLedger } from '../multi-lfi.js';
 import { generateScheduledPayments } from '../scheduled-payments.js';
@@ -129,6 +130,7 @@ export function buildBankingBundle({ persona, lfi, seed, pools, now = DEFAULT_NO
     given: name.given,
     surname: name.surname,
     namePoolId: persona.demographics.nationality_pool,
+    person: personFacts({ persona, name, names: p.names, seed, now }),
   };
 
   // Resolve organisation legal name + signatory names deterministically up
@@ -275,7 +277,15 @@ export function buildBankingBundle({ persona, lfi, seed, pools, now = DEFAULT_NO
     now,
   });
   const productRecords = generateProducts({ accounts });
-  const partyResult = generateParties({ persona: enrichedPersona, accounts, identity, rng, now });
+  const partyResult = generateParties({
+    persona: enrichedPersona,
+    accounts,
+    identity,
+    rng,
+    now,
+    seed,
+    names: p.names,
+  });
   const statements = generateStatements({ accounts, transactions, rng, now });
 
   // R1.5 enrichment sidecar, built before applyLfiProfile() so it stays
