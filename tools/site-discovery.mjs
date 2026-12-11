@@ -31,6 +31,9 @@ ${noindex ? '<meta name="robots" content="noindex"/>' : ''}
   return {
     'index.html': redirect('/src/index.html', 'Open Finance Data Sandbox', true),
     'integrate.html': redirect(GUIDE_PATH, 'Integration guide'),
+    // Older copy of the integration guide pointed iframes at /embed.html.
+    // Keep that URL working (query string included) for anyone who pasted it.
+    'embed.html': redirect('/src/embed.html', 'Embedded payload view', true),
     'sitemap.xml': `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>${ORIGIN}${GUIDE_PATH}</loc></url>

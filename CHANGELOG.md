@@ -5,6 +5,27 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follo
 
 ## [Unreleased]
 
+### Fixed — underwriting income, salary payer, stale install copy
+
+- Underwriting Fallback A (no Payroll flag, so Median and Sparse) now follows
+  PRD §4.4: the largest credit that recurs on about the same day each month
+  (±3 days, ±10% amount, one per month, at least 3 months), valued at its
+  median. It used to sum every credit on the busiest calendar day and divide
+  by 12, so card repayments that shared day 27 turned Sara's 25,000 salary into
+  8,333 and a 106% DBR. Sara Median now shows 25,000 and 35%, and every salaried
+  persona's fallback matches its Rich (Payroll) figure. Fallback B contributors
+  carry the counterparty name instead of the removed `CreditorName`.
+- Salaried personas keep one employer for the whole history, with one payer
+  IBAN. Each month used to draw a new employer (15 across 24 salaries for Sara)
+  and the IBAN was keyed on the posting date. The rng sequence is unchanged, so
+  only the salary payer name and IBAN differ in generated bundles.
+- Install copy no longer implies the packages are on npm or PyPI: the explorer's
+  fixture-package card, the MCP stdio instructions in `/integrate` and the
+  package READMEs now build from a clone. `/integrate` also uses the working
+  embed URL (`/src/embed.html`; `/embed.html` now redirects there too), shows a
+  real per-account fixture filename, and says the MCP server covers banking,
+  insurance and ATM, not "Banking domain only".
+
 ### Changed — explorer on phones, no redirect flash
 
 - On phones (≤760 px) the persona library and the endpoint tree collapse into

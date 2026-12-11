@@ -41,8 +41,6 @@ import { HISTORY_MONTHS } from './constants.js';
 // sequence of draws as the pre-refactor inline loops did:
 //   1× count via monthlyCountFromSpend, then per-tx: drawMerchant → rngInt
 //   amount → rngInt day → weekdayBias internal draws → optional pending mark.
-// `weekdayBiasFactor` and `defaultCountBand` reproduce the per-loop literals
-// from the pre-extraction version.
 // Extended categories that can plausibly hit a credit card. ATM and
 // government bill payments don't ride on cards.
 const CARDABLE_EXTENDED_CATEGORIES = new Set([
@@ -101,6 +99,8 @@ export function generateTransactions({
   const today = new Date(now.getTime());
   today.setUTCHours(0, 0, 0, 0);
 
+  // One employer for the whole history; later draws keep the rng sequence.
+  let employerName = null;
   for (let m = HISTORY_MONTHS; m >= 1; m--) {
     const monthStart = new Date(today);
     monthStart.setUTCDate(1);
@@ -108,13 +108,15 @@ export function generateTransactions({
 
     if (persona.income && persona.income.flag_payroll && isPrimary) {
       const salaryDate = weekdayBias(dateForDay(monthStart, persona.income.pay_day), rng);
+      const drawn = drawEmployer(rng, pools.employers);
+      employerName ??= drawn;
       const salary = makeSalary({
         rng,
         persona,
         date: salaryDate,
         accountId: account.AccountId,
         currency: account.Currency,
-        employerName: drawEmployer(rng, pools.employers),
+        employerName,
         txState,
         now,
       });
@@ -752,7 +754,7 @@ function makeSalary({ rng, persona, date, accountId, currency, employerName, txS
     DebtorAgent: { SchemeName: 'BICFI', Identification: 'SYNAEAA', Name: employerName },
     DebtorAccount: {
       SchemeName: 'IBAN',
-      Identification: synthEmployerIbanFor(accountId, posted),
+      Identification: synthEmployerIbanFor(accountId, employerName),
       Name: employerName,
     },
     Amount: { Amount: persona.income.monthly_amount_aed.toFixed(2), Currency: currency },
@@ -1119,13 +1121,10 @@ function makeIrregularIncome({ persona, account, monthStart, employers, txState,
   return out;
 }
 
-function synthEmployerIbanFor(accountId, posted) {
-  // Side-channel deterministic IBAN keyed on (accountId, posted-iso-date)
-  // so the main generator rng state is unaffected — adding the salary
-  // DebtorAccount.Identification post-hoc must not shift downstream
-  // tx-count distributions for any persona.
-  const isoDate = posted.toISOString().slice(0, 10);
-  const sideRng = makePrng(accountId, 'salary-debtor-iban', isoDate);
+function synthEmployerIbanFor(accountId, key) {
+  // Side-channel rng (main rng untouched). key: employer name or a Date.
+  const k = key instanceof Date ? key.toISOString().slice(0, 10) : String(key);
+  const sideRng = makePrng(accountId, 'salary-debtor-iban', k);
   let account = '';
   for (let i = 0; i < 16; i++) account += rngInt(sideRng, 0, 10);
   const bban = '999' + account;

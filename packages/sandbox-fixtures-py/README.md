@@ -15,9 +15,16 @@ Same fixtures, same SHA, same determinism guarantees.
 
 ## Install
 
+Not on PyPI yet. Until the first release is published, build it from a clone
+and install the folder:
+
 ```
-pip install openfinance-os-sandbox-fixtures
+git clone https://github.com/openfinance-os/data-sandbox.git && cd data-sandbox
+npm ci && npm run build:fixtures
+pip install ./packages/sandbox-fixtures-py
 ```
+
+Once it is published this becomes `pip install openfinance-os-sandbox-fixtures`.
 
 ## Use
 

@@ -226,7 +226,7 @@
     persona page to copy a pre-filled snippet, or build the URL yourself:
   </p>
   <pre tabindex="0"><code>&lt;iframe
-  src="https://data-sandbox.openfinance-os.org/embed.html?persona=salaried_expat_mid&amp;lfi=median&amp;endpoint=/accounts/%7BAccountId%7D/transactions&amp;seed=4729&amp;height=600"
+  src="https://data-sandbox.openfinance-os.org/src/embed.html?persona=salaried_expat_mid&amp;lfi=median&amp;endpoint=/accounts/%7BAccountId%7D/transactions&amp;seed=4729&amp;height=600"
   width="100%" height="600" loading="lazy"
   title="Open Finance Data Sandbox — Sara · median"
   referrerpolicy="no-referrer"
@@ -329,13 +329,14 @@ https://data-sandbox.openfinance-os.org/fixtures/v1/index.json
 https://data-sandbox.openfinance-os.org/fixtures/v1/personas/&lt;persona&gt;.json
 https://data-sandbox.openfinance-os.org/fixtures/v1/bundles/&lt;persona&gt;/&lt;lfi&gt;/seed-&lt;n&gt;/&lt;endpoint&gt;.json</code></pre>
   <p>
-    Endpoint filenames replace <code>/</code> with <code>__</code> and strip
-    <code>{</code>/<code>}</code>. Examples:
+    Endpoint filenames replace <code>/</code> with <code>__</code>, and the
+    <code>{AccountId}</code> placeholder becomes the real account id from
+    <code>accounts.json</code>. Examples:
   </p>
   <ul>
     <li><code>/accounts</code> → <code>accounts.json</code></li>
     <li><code>/parties</code> → <code>parties.json</code></li>
-    <li><code>/accounts/{AccountId}/transactions</code> → <code>accounts__AccountId__transactions.json</code></li>
+    <li><code>/accounts/salaried-expat-mid-acct-01/transactions</code> → <code>accounts__salaried-expat-mid-acct-01__transactions.json</code></li>
   </ul>
   <h3>Discovery</h3>
   <p>
@@ -397,7 +398,7 @@ https://data-sandbox.openfinance-os.org/fixtures/preview/v2.2-rc2/bundles/&lt;pe
     prompts. The intended use is running Claude as a <em>dynamic PFM</em>
     against a synthetic customer: pick a persona with <code>set_session</code>
     and let Claude answer balance, spend, and obligation questions over
-    deterministic v2.1 JSON. Banking domain only; read-only; anonymous.
+    deterministic v2.1 JSON. Covers Bank Data Sharing, Insurance and the ATM Locator; read-only; anonymous.
   </p>
   <h3>Hosted HTTP (Claude.ai connector / Claude Code)</h3>
   <p>
@@ -411,12 +412,18 @@ https://data-sandbox.openfinance-os.org/fixtures/preview/v2.2-rc2/bundles/&lt;pe
       <pre tabindex="0"><code>claude mcp add --transport http open-finance-sandbox https://mcp.openfinance-os.org/mcp</code></pre>
     </li>
   </ul>
-  <h3>Local stdio (Claude Desktop / npx)</h3>
+  <h3>Local stdio (Claude Desktop)</h3>
+  <p>
+    The server is not on npm yet, so <code>npx</code> will not find it. Run
+    it from a clone instead:
+  </p>
+  <pre tabindex="0"><code>git clone https://github.com/openfinance-os/data-sandbox.git &amp;&amp; cd data-sandbox
+npm ci &amp;&amp; npm run build:fixtures</code></pre>
   <pre tabindex="0"><code>{
   "mcpServers": {
     "open-finance-sandbox": {
-      "command": "npx",
-      "args": ["-y", "@openfinance-os/sandbox-mcp"]
+      "command": "node",
+      "args": ["/path/to/data-sandbox/packages/sandbox-mcp/src/index.mjs"]
     }
   }
 }</code></pre>

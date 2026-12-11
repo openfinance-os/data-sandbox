@@ -2476,7 +2476,7 @@ function renderWelcomeCards() {
   grid.appendChild(
     welcomeCard({
       label: 'Grab fixtures for your tests',
-      body: 'Versioned, deterministic test corpus on npm + PyPI under @openfinance-os/sandbox-fixtures (MIT code, CC0 data). Pin to the same SHA the sandbox uses.',
+      body: 'Versioned, deterministic test corpus as @openfinance-os/sandbox-fixtures (MIT code, CC0 data). Not on npm or PyPI yet: build it from source and pin to the same SHA the sandbox uses.',
       cta: 'See packaging on About →',
       href: 'about.html#fixtures',
     }),

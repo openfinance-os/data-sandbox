@@ -33,6 +33,10 @@ describe('production discovery contract', () => {
   it('repairs the public guide link without duplicating contents', () => {
     expect(files['integrate.html']).toContain(`content="0; url=${GUIDE_PATH.slice(1)}"`);
     expect(files['integrate.html']).toContain(`location.replace('${GUIDE_PATH.slice(1)}'`);
+    expect(files['embed.html']).toContain(
+      "location.replace('src/embed.html' + location.search + location.hash)",
+    );
+    expect(files['embed.html']).toContain('name="robots" content="noindex"');
     expect(files['integrate.html']).toContain(`href="${ORIGIN}${GUIDE_PATH}"`);
   });
 
