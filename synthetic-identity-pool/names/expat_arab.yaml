@@ -57,3 +57,18 @@ surnames:
   - Wakim
   - Younis
   - Zoghbi
+# Subset of given_names that are female; drives Gender and Salutation
+# (src/generator/person.js). Every other given name is male.
+female_given_names:
+  - Amina
+  - Dina
+  - Farah
+  - Hala
+  - Layla
+  - Leila
+  - Nadia
+  - Nour
+  - Rana
+  - Sara
+  - Yasmin
+  - Zeina

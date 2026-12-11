@@ -5,6 +5,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follo
 
 ## [Unreleased]
 
+### Fixed — one consistent identity per customer
+
+- Every `/parties` record now carries a verified identity claim instead of an
+  empty `VerifiedClaims` array: name, date of birth, nationality, Emirates ID
+  and expiry, mobile, email and residential address. A business persona's
+  calling user carries `CorporateClaims` for the organisation; signatories,
+  joint holders and minors carry their own person claims.
+- Insurance policyholders are the same person as the banking customer for the
+  eight multi-domain personas: same date of birth, Emirates ID, mobile, email
+  and address. The Emirates ID year now matches the date of birth, gender
+  follows the given name, a self-insured life policy reuses the holder's ID,
+  and health dependants share the holder's address.
+- Synthetic Emirates IDs keep the `784` shape but never pass the Luhn check,
+  so they cannot collide with a real ID.
+
 ### Fixed — direct debits and standing orders match the ledger
 
 - A direct debit's `PreviousPaymentAmount` and `PreviousPaymentDateTime` are now

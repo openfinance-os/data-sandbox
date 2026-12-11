@@ -17,6 +17,7 @@ import {
   dobFromAge,
   genEmiratesId,
   genVisaNumber,
+  withBirthYear,
 } from './identity.js';
 
 // Persona policy.channel → spec PolicyPurchaseChannelType enum.
@@ -33,10 +34,7 @@ function policyTermDuration(years, months = 0) {
   return s;
 }
 
-// nationality_pool → ISO 3166-1 alpha-3 (mirrors identity.js, kept local
-// to avoid importing a private const).
-
-function generateInsuredParties({ persona, names, rng, now }) {
+function generateInsuredParties({ persona, policyHolder, names, rng, now }) {
   const h = persona.health;
   const out = [];
   for (const dep of h.insured_parties ?? []) {
@@ -72,7 +70,9 @@ function generateInsuredParties({ persona, names, rng, now }) {
         EmiratesId: { EmiratesIdNumber: genEmiratesId(rng) },
       };
     }
-    out.push(party);
+    // Family members live with the policyholder; IDs follow their birth year.
+    if (policyHolder?.Address) party.Address = policyHolder.Address;
+    out.push(withBirthYear(party));
   }
   return out;
 }
@@ -90,7 +90,7 @@ function generateSponsor({ persona }) {
   ];
 }
 
-export function generateHealthProduct({ persona, names, rng, now }) {
+export function generateHealthProduct({ persona, policyHolder, names, rng, now }) {
   const h = persona.health;
   const startOffset = h.policy.start_date_offset_days;
   const startDate = isoDate(now, -startOffset);
@@ -132,7 +132,7 @@ export function generateHealthProduct({ persona, names, rng, now }) {
     Policy: policy,
   };
 
-  const insuredParties = generateInsuredParties({ persona, names, rng, now });
+  const insuredParties = generateInsuredParties({ persona, policyHolder, names, rng, now });
   if (insuredParties.length > 0) product.InsuredParties = insuredParties;
 
   const sponsor = generateSponsor({ persona });
