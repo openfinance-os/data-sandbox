@@ -496,12 +496,27 @@ function emptyTxFilter() {
   };
 }
 
+// Phone layout (≤760 px): loaded only when a phone-width viewport is seen,
+// so desktop cold loads don't fetch it. Its markup and CSS are static.
+function wirePhoneLayout() {
+  const mql = window.matchMedia('(max-width: 760px)');
+  let loaded = false;
+  const load = () => {
+    if (loaded || !mql.matches) return;
+    loaded = true;
+    import('./ui/phone-layout.js').then(({ initPhoneLayout }) => initPhoneLayout());
+  };
+  load();
+  mql.addEventListener?.('change', load);
+}
+
 async function init() {
   // Wire the pane-collapse chevrons before any await so they remain live even
   // if the data/spec fetches fail (e.g. when the user serves the repo from
   // src/ alone and ../dist isn't reachable). The chevrons live in static HTML
   // and don't depend on any async state.
   wirePaneCollapse();
+  wirePhoneLayout();
 
   // Cold landing = URL with no query params (visitor arriving from the
   // Commons feed for the first time). Drives the welcome cards since EXP-22

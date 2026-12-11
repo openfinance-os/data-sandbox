@@ -7,6 +7,7 @@
 <title>Open Finance Data Sandbox</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%236E548F'/%3E%3Ctext x='8' y='12' font-family='system-ui,sans-serif' font-size='10' font-weight='700' text-anchor='middle' fill='%23fff'%3E%C2%A4%3C/text%3E%3C/svg%3E" />
 <link rel="stylesheet" href="styles.css" />
+<link rel="stylesheet" href="phone.css" />
 <link rel="modulepreload" href="app.js" />
 <link rel="modulepreload" href="prng.js" />
 <link rel="modulepreload" href="url.js" />
@@ -90,6 +91,9 @@
         </div>
       </div>
       
+      <button type="button" class="phone-only phone-settings-toggle" id="phone-settings-toggle" aria-expanded="false" aria-controls="seed-input">
+        <span data-phone-i18n="phone.settings">Seed and language</span> <span aria-hidden="true">▾</span>
+      </button>
       <label class="control-group control-seed">
         <span class="control-label" data-i18n="controls.seed">Seed</span>
         <input id="seed-input" type="number" value="4729" min="0" step="1" aria-label="Seed (reshuffles deterministic RNG; structure stays, details re-roll)" title="Seed reshuffles the deterministic RNG. Same (persona, lfi, seed) → byte-identical bundle." />
@@ -117,7 +121,7 @@
     </div>
     <div class="controls-runstate" aria-label="Run state">
       <select class="domain-chip" id="domain-chip" aria-label="Open Finance domain"><option value="banking">Bank Data Sharing</option><option value="insurance">Insurance Data Sharing</option><option value="atm">ATM Locator</option></select>
-      <span class="version-pin" id="version-pin" title="Pinned spec SHA — hover for retrieval date">Loading standards…</span>
+      <span class="version-pin" id="version-pin" title="Pinned spec SHA — hover for retrieval date"></span>
       <button type="button" class="info-trigger" popovertarget="spec-help" aria-expanded="false" aria-label="What is the pinned spec SHA?">ⓘ</button>
       <button class="topbar-btn" id="find-btn" title="Search fields, enums, and persona narratives (⌘K)" aria-label="Open find box" data-i18n="topbar.find">Find</button>
       <button class="topbar-btn" id="tour-btn" title="Walk through Sara's bundle in 5 steps" aria-label="Start guided tour" data-i18n="topbar.tour">Tour</button>
@@ -169,6 +173,11 @@
       <span class="pane-rail-chevron" aria-hidden="true">›</span>
       <span class="pane-rail-label">Persona library</span>
     </button>
+    <button type="button" class="phone-only phone-disclosure" id="phone-persona-toggle" aria-expanded="false" aria-controls="persona-list">
+      <span class="phone-disclosure-label" data-phone-i18n="phone.customer">Customer</span>
+      <span class="phone-disclosure-value" id="phone-persona-current"></span>
+      <span class="phone-disclosure-action" data-phone-i18n="phone.change">Change</span>
+    </button>
     <div class="persona-list-shell">
       <div class="segment-rail" id="segment-rail" role="toolbar" aria-label="Filter personas by business segment"></div>
       <div class="jtbd-rail" id="jtbd-rail" role="toolbar" aria-label="Filter personas by job-to-be-done"></div>
@@ -199,6 +208,11 @@
         <span class="coverage-pct" id="coverage-pct">—</span>
       </div>
     </div>
+    <button type="button" class="phone-only phone-disclosure" id="phone-nav-toggle" aria-expanded="false" aria-controls="nav-tree">
+      <span class="phone-disclosure-label" data-phone-i18n="phone.endpoint">Endpoint</span>
+      <span class="phone-disclosure-value" id="phone-nav-current"></span>
+      <span class="phone-disclosure-action" data-phone-i18n="phone.change">Change</span>
+    </button>
     <div class="nav-tree" id="nav-tree" aria-label="Account &amp; endpoint navigator" tabindex="0"></div>
     <div class="payload-area">
       <div class="payload-toolbar">
@@ -279,7 +293,7 @@
 </dialog>
 
 <footer class="footer" role="contentinfo">
-  <span>SYNTHETIC · Open Finance Data Sandbox · OpenFinance-OS Commons · Standards v2.1 @ <span id="footer-sha">unknown</span></span>
+  <span>SYNTHETIC · Open Finance Data Sandbox · OpenFinance-OS Commons · Standards v2.1 @ <span id="footer-sha"></span></span>
 </footer>
 
 <script type="module" src="app.js"></script>

@@ -17,6 +17,12 @@ describe('production discovery contract', () => {
     expect(files['index.html']).toContain('name="robots" content="noindex"');
     expect(files['index.html']).toContain(`href="${ORIGIN}/src/index.html"`);
     expect(files['index.html']).toContain('content="0; url=src/index.html"');
+    // Redirects before paint and keeps shared scenario parameters.
+    expect(files['index.html']).toContain(
+      "location.replace('src/index.html' + location.search + location.hash)",
+    );
+    // No visible interstitial text for script-enabled browsers.
+    expect(files['index.html']).toMatch(/<body><noscript>.*Continue to.*<\/noscript><\/body>/);
     expect(fs.readFileSync(new URL('../src/index.html', import.meta.url), 'utf8')).toContain(
       'name="robots" content="noindex"',
     );
@@ -26,6 +32,7 @@ describe('production discovery contract', () => {
 
   it('repairs the public guide link without duplicating contents', () => {
     expect(files['integrate.html']).toContain(`content="0; url=${GUIDE_PATH.slice(1)}"`);
+    expect(files['integrate.html']).toContain(`location.replace('${GUIDE_PATH.slice(1)}'`);
     expect(files['integrate.html']).toContain(`href="${ORIGIN}${GUIDE_PATH}"`);
   });
 

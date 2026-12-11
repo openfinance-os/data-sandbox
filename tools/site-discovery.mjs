@@ -13,13 +13,20 @@ export function discoveryFiles(guideHtml) {
   ) {
     throw new Error('Integration guide is noindex: review the sitemap contract.');
   }
+  // Static hosting has no server-side redirect, so the redirect runs in the
+  // <head> before anything paints: location.replace keeps the query string
+  // and hash (shared scenario links) and leaves no extra history entry. The
+  // meta refresh and the link are fallbacks for clients without scripts, so
+  // the page shows no "Continue to…" text to people with a normal browser.
   const redirect = (target, title, noindex = false) => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"/>
 <title>${title}</title>
 ${noindex ? '<meta name="robots" content="noindex"/>' : ''}
-<meta http-equiv="refresh" content="0; url=${target.slice(1)}"/>
+<script>location.replace('${target.slice(1)}' + location.search + location.hash);</script>
+<noscript><meta http-equiv="refresh" content="0; url=${target.slice(1)}"/></noscript>
 <link rel="canonical" href="${ORIGIN}${target}"/>
-</head><body><p>Continue to <a href="${target.slice(1)}">${title}</a>.</p></body></html>
+<style>body{margin:0;background:#fafaf7}@media (prefers-color-scheme:dark){body{background:#121614}}</style>
+</head><body><noscript><p>Continue to <a href="${target.slice(1)}">${title}</a>.</p></noscript></body></html>
 `;
   return {
     'index.html': redirect('/src/index.html', 'Open Finance Data Sandbox', true),

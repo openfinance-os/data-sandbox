@@ -1,0 +1,188 @@
+/* Phone layout for the explorer (index.html only; src/ui/phone-layout.js).
+   Persona library and endpoint tree collapse into one-line disclosures, seed
+   and language fold behind a toggle, tap targets grow to 40 px. Kept out of
+   styles.css so embed.html does not pay for it. */
+.phone-only {
+  display: none;
+}
+@media (max-width: 760px) {
+  .phone-only {
+    display: flex;
+    box-sizing: border-box;
+  }
+  .topbar {
+    gap: 8px;
+    padding: 8px 10px;
+  }
+  .controls,
+  .controls-scenario,
+  .controls-runstate {
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .controls-scenario {
+    padding: 8px 10px;
+  }
+  .lfi-control {
+    width: 100%;
+  }
+  .lfi-seg {
+    width: 100%;
+  }
+  .lfi-seg button,
+  .lfi-seg .lfi-compare {
+    flex: 1 1 0;
+    min-block-size: 40px;
+  }
+  /* The calibration numbers stay in the ⓘ popover and the button titles. */
+  .lfi-caption {
+    display: none;
+  }
+  .control-seed,
+  .control-lang {
+    display: none;
+  }
+  body.phone-settings-open .control-seed,
+  body.phone-settings-open .control-lang {
+    display: flex;
+  }
+  .control-seed input,
+  .seed-reset {
+    min-block-size: 40px;
+  }
+  .phone-settings-toggle {
+    align-items: center;
+    gap: 6px;
+    min-block-size: 40px;
+    padding: 0 12px;
+    font: inherit;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  body.phone-settings-open .phone-settings-toggle [aria-hidden='true'] {
+    display: inline-block;
+    transform: rotate(180deg);
+  }
+  /* The pinned spec SHA is repeated in the footer. */
+  .version-pin,
+  .version-pin + .info-trigger {
+    display: none;
+  }
+  .controls-runstate {
+    gap: 6px;
+  }
+  .domain-chip {
+    flex: 1 1 100%;
+    min-block-size: 40px;
+  }
+  .topbar-btn,
+  .banner-chip,
+  .topbar-menu > summary,
+  .controls-runstate .info-trigger {
+    min-block-size: 40px;
+    min-inline-size: 40px;
+  }
+
+  /* Customer and endpoint disclosures. */
+  .phone-disclosure {
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+    min-block-size: 48px;
+    padding: 8px 12px;
+    font: inherit;
+    text-align: start;
+    color: var(--text);
+    background: var(--bg-card);
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .phone-disclosure-label {
+    flex: 0 0 auto;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .phone-disclosure-value {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .phone-disclosure-action {
+    flex: 0 0 auto;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .phone-disclosure-action::after {
+    content: ' ▾';
+  }
+  .phone-disclosure[aria-expanded='true'] .phone-disclosure-action::after {
+    content: ' ▴';
+  }
+  .persona-pane > .pane-header,
+  .persona-pane > .persona-list-shell {
+    display: none;
+  }
+  body.phone-personas-open .persona-pane > .persona-list-shell {
+    display: flex;
+  }
+  body.phone-personas-open .persona-list {
+    max-height: 60svh;
+  }
+  .three-pane {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .navigator {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    grid-template-areas:
+      'header'
+      'toggle'
+      'tree'
+      'payload';
+  }
+  .navigator > #phone-nav-toggle {
+    grid-area: toggle;
+  }
+  .nav-tree {
+    display: none;
+  }
+  body.phone-nav-open .nav-tree {
+    display: block;
+    max-height: 60svh;
+  }
+  .nav-endpoint {
+    min-block-size: 40px;
+  }
+  .jtbd-rail .jtbd-chip,
+  .segment-rail .jtbd-chip {
+    min-block-size: 32px;
+  }
+  /* The M / O / C legend repeats in every column header, and the endpoint
+     name is already on the Endpoint disclosure just above. */
+  .toolbar-legend,
+  .payload-toolbar > .endpoint-label {
+    display: none;
+  }
+  .topbar-menu > summary {
+    display: inline-flex;
+    align-items: center;
+  }
+  .payload-toolbar .toggle,
+  .payload-toolbar .toolbar-checkbox {
+    min-block-size: 40px;
+  }
+}

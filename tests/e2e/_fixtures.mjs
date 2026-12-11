@@ -34,6 +34,30 @@ export const test = base.extend({
   },
 });
 
+// Phone layout (≤760 px) collapses the endpoint tree and the persona library
+// into disclosures. These open them when they are shown and are no-ops on
+// desktop, so a spec can run unchanged in every project.
+export async function openPhoneNav(page) {
+  const toggle = page.locator('#phone-nav-toggle');
+  if ((await toggle.isVisible()) && (await toggle.getAttribute('aria-expanded')) !== 'true') {
+    await toggle.click();
+  }
+}
+
+export async function openPhonePersonas(page) {
+  const toggle = page.locator('#phone-persona-toggle');
+  if ((await toggle.isVisible()) && (await toggle.getAttribute('aria-expanded')) !== 'true') {
+    await toggle.click();
+  }
+}
+
+export async function openPhoneSettings(page) {
+  const toggle = page.locator('#phone-settings-toggle');
+  if ((await toggle.isVisible()) && (await toggle.getAttribute('aria-expanded')) !== 'true') {
+    await toggle.click();
+  }
+}
+
 export async function loadPersona(
   page,
   {
@@ -49,6 +73,8 @@ export async function loadPersona(
   await page.goto(`${route}?${params.toString()}`);
   await page.waitForFunction(() => document.getElementById('coverage-pct')?.textContent !== '—');
   if (endpoint) {
+    // On a phone the endpoint tree sits behind the "Endpoint · Change" toggle.
+    await openPhoneNav(page);
     await page.locator('.nav-endpoint', { hasText: endpoint }).first().click();
     await expect(page.locator('#endpoint-label')).toContainText(endpoint);
   }

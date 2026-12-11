@@ -10,7 +10,7 @@
 // Object.keys(localStorage).toEqual([]) after a load, which this PR
 // preserves).
 
-import { test, expect } from './_fixtures.mjs';
+import { test, expect, openPhonePersonas } from './_fixtures.mjs';
 
 test.describe('tour auto-launch (PR #2)', () => {
   test('cold landing auto-opens the tour overlay', async ({ page }) => {
@@ -57,6 +57,7 @@ test.describe('tour auto-launch (PR #2)', () => {
   test('switching persona from the library lands on its default seed', async ({ page }) => {
     await page.goto('/src/index.html?persona=salaried_expat_mid&lfi=median&seed=4729');
     await page.waitForFunction(() => document.getElementById('coverage-pct')?.textContent !== '—');
+    await openPhonePersonas(page);
     await page
       .locator('.persona-card[data-persona-id="gig_variable_income"] .persona-name')
       .click();
