@@ -5,6 +5,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follo
 
 ## [Unreleased]
 
+### Fixed — hosted MCP sessions survive a second machine
+
+- The hosted MCP server runs on two Fly machines with sessions held in memory,
+  so a request that reached the other machine lost its session. Session IDs now
+  name the owning machine and Fly replays the request there.
+- An expired or unknown session returns 404, so clients know to initialize
+  again. Restarts, autostop and deployments still end a session.
+
 ### Fixed — one consistent identity per customer
 
 - Every `/parties` record now carries a verified identity claim instead of an
