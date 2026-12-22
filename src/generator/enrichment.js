@@ -1,35 +1,8 @@
 // Transaction enrichment — Phase R1.5.
 //
-// Derives a sidecar enrichment record for every transaction in a bundle.
-// The bundle stays as the v2.1 envelope a real UAE core banking system
-// would emit (dirty narratives, abbreviated MerchantNames, no logos —
-// matches the "raw" view a TPP receives over Open Finance). The
-// enrichment sidecar carries what the TPP's enrichment engine would
-// produce after cleaning: a normalised merchant name, the v2.1 MCC
-// promoted to a friendlier category/subcategory pair, and a logo slug
-// (resolved against the brand-registry sidecar in R4 once that lands).
-//
-// Shipped as a per-(persona, seed) sidecar — NOT per-LFI. The
-// enrichment must be computed BEFORE applyLfiProfile() runs, so it
-// stays complete even when the Sparse profile redacts MerchantDetails
-// out of the wire payload. That's the headline use case: under Sparse
-// the TPP recovers the merchant name from the sidecar, not the bank.
-//
-// Output shape, keyed by TransactionId:
-//   {
-//     "<TransactionId>": {
-//       "merchant": "Marketmark Hypermarket",   // clean / canonical
-//       "mcc": "5411",
-//       "category": "Food & Drink",
-//       "subcategory": "Supermarkets",
-//       "logoSlug": "marketmark-hypermarket"    // future R4 join key
-//     }
-//   }
 
 // Map of MCC → canonical category + subcategory. The MCC is the natural
 // pivot — it's the spec-grade field every card scheme already maps. For
-// non-MCC-bearing transactions (salary, transfers, NSFs) we fall through
-// to a TransactionType + SubTransactionType + Flags rule set below.
 const MCC_TAXONOMY = {
   // Banking-product MCC (utility direct-debits)
   4900: { category: 'Bills', subcategory: 'Utilities' },
@@ -131,25 +104,13 @@ function slugify(name) {
     .replace(/(^-|-$)/g, '');
 }
 
-/**
- * Phase R4 — deterministic brand-mark URL for a given slug. Matches
- * the path the brand-registry builder writes the placeholder SVG at,
- * so the enrichment record can resolve directly to a logo without a
- * registry lookup. Same value for the same slug across every persona
- * × LFI × seed combination.
- */
+/** Phase R4 — deterministic brand-mark URL for a given slug. */
 function logoUrlFor(slug) {
   if (!slug) return null;
   return `/fixtures/v1/brands/${slug}.svg`;
 }
 
-/**
- * Phase R4 — deterministic FNV-1a hash → HSL → hex. Mirrors the
- * algorithm in tools/build-brand-registry.mjs so the colour an
- * enrichment record carries matches the colour painted on the SVG.
- * Drift between the two would make a TPP rendering "primaryColor on
- * a card next to the SVG" look like a bug.
- */
+/** Phase R4 — deterministic FNV-1a hash → HSL → hex. */
 function brandColorFor(slug) {
   if (!slug) return null;
   let h = 2166136261;
@@ -172,32 +133,17 @@ function hslToHex(h, s, l) {
   return `#${f(0)}${f(8)}${f(4)}`;
 }
 
-/**
- * Build the enrichment record for a single transaction. Returns null if
- * the transaction has no TransactionId (defensive — every spec-valid
- * AETransaction carries one, but guard anyway so a malformed record
- * doesn't poison the sidecar).
- */
+/** Build the enrichment record for a single transaction. */
 function enrichOne(tx) {
   if (!tx || typeof tx.TransactionId !== 'string') return null;
   const merchantName = tx.MerchantDetails?.MerchantName ?? null;
   // Phase R3 — MCC noise. The wire-level `MerchantCategoryCode` may
   // carry a misrouted code (mirroring real card-scheme behaviour).
-  // The generator stashes the canonical MCC on `_trueMcc` whenever it
-  // flips the wire value; we read the corrected ground-truth from
-  // there with a fallback to the wire value (no noise → fallback is
-  // already the canonical). Taxonomy lookup uses the corrected value
-  // so a misrouted POS at petrol-station never gets categorised as a
-  // grocery purchase in the enriched view.
   const rawMcc = tx.MerchantDetails?.MerchantCategoryCode ?? null;
   const correctMcc = tx._trueMcc ?? rawMcc;
   const taxonomy = (correctMcc && MCC_TAXONOMY[correctMcc]) || fallbackForShape(tx);
   // Phase R2 — parent-group ownership graph. The makePosTransaction
   // helper tags every POS / ECommerce tx with `_parentGroup` +
-  // `_parentGroupAcronym` (strips on export). We surface those here so
-  // the enriched-view consumer can show "Marketmark Hypermarket (FHG)"
-  // or run group-level rollups. Null when the merchant has no declared
-  // parent or for non-merchant tx shapes (salary, transfers, NSFs).
   const slug = slugify(merchantName);
   return {
     merchant: merchantName,
@@ -214,30 +160,17 @@ function enrichOne(tx) {
     parentGroupAcronym: tx._parentGroupAcronym ?? null,
     // Phase R3 — populated only when the wire-level MCC was misrouted.
     // `mccRaw` is the (wrong) code the bank emitted; `mccMisrouted` is
-    // the boolean flag; `mccMisroutingReason` is the per-confusion-
-    // entry human reason. A TPP's MCC-correction logic can score
-    // against `mccRaw → mcc` as the corrected-vs-raw pair.
     mccRaw: tx._mccMisrouted ? rawMcc : null,
     mccMisrouted: Boolean(tx._mccMisrouted),
     mccMisroutingReason: tx._mccMisroutingReason ?? null,
     // Phase R5 — refund / reversal pairing. Populated only on the
     // credit half: `refundOf` carries the original purchase's
-    // TransactionId, and `refundKind` discriminates Refund vs Reversal.
-    // A TPP's enrichment engine can score its own pairing heuristic
-    // (merchant + amount + temporal proximity) against this ground
-    // truth, or simply read it through. Null on every non-refund row.
     refundOf: tx._refundOf ?? null,
     refundKind: tx._refundKind ?? null,
   };
 }
 
-/**
- * Walk every transaction in the bundle and return an object keyed by
- * TransactionId. Pure function — same bundle in → same enrichment out
- * (EXP-05 sidecar determinism). The caller (generator/index.js) wires
- * this BEFORE applyLfiProfile() so the enrichment is complete regardless
- * of how aggressive the active LFI profile is.
- */
+/** Walk every transaction in the bundle and return an object keyed by TransactionId. */
 export function buildEnrichment(transactions) {
   const out = {};
   if (!Array.isArray(transactions)) return out;
@@ -248,13 +181,7 @@ export function buildEnrichment(transactions) {
   return out;
 }
 
-/**
- * Build the enrichment record for a single transaction (exported for the
- * UI render-time join — given a raw tx, return the enrichment overlay).
- * Returns null when the tx has no resolvable taxonomy. Internal callers
- * should prefer buildEnrichment() — this single-shot variant exists so
- * the UI can fall back to live derivation when the sidecar fetch fails.
- */
+/** Build the enrichment record for a single transaction (exported for the UI render-time join — given a raw tx, return the enrichment overlay). */
 export function enrichTransaction(tx) {
   return enrichOne(tx);
 }

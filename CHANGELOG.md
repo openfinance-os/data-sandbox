@@ -5,6 +5,180 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follo
 
 ## [Unreleased]
 
+### Fixed — one consistent identity per customer
+
+- Every `/parties` record now carries a verified identity claim instead of an
+  empty `VerifiedClaims` array: name, date of birth, nationality, Emirates ID
+  and expiry, mobile, email and residential address. A business persona's
+  calling user carries `CorporateClaims` for the organisation; signatories,
+  joint holders and minors carry their own person claims.
+- Insurance policyholders are the same person as the banking customer for the
+  eight multi-domain personas: same date of birth, Emirates ID, mobile, email
+  and address. The Emirates ID year now matches the date of birth, gender
+  follows the given name, a self-insured life policy reuses the holder's ID,
+  and health dependants share the holder's address.
+- Synthetic Emirates IDs keep the `784` shape but never pass the Luhn check,
+  so they cannot collide with a real ID.
+
+### Fixed — direct debits and standing orders match the ledger
+
+- A direct debit's `PreviousPaymentAmount` and `PreviousPaymentDateTime` are now
+  the latest booked collection in the ledger. They were drawn separately, so
+  Sara's DEWA mandate said 608 on 5 April while the ledger collected 407 on
+  6 April (telco: 232 against 272).
+- Direct debits and standing orders are listed only on an account whose ledger
+  pays them. Personas without slot routing used to repeat every mandate on each
+  current account, which also double-counted commitments in the underwriting
+  panel. Standing-order first and last payments now come from the ledger, and
+  `NextPaymentDateTime` is the next due date rather than one month too late.
+- A new gate in `tests/financial-coherence.test.mjs` checks this for every
+  banking persona at every LFI profile.
+
+### Fixed — loan, mortgage and savings accounts are no longer empty shells
+
+- Mortgage and finance accounts now show an outstanding **debit** balance (the
+  monthly repayment times the months left on a 25-year or 5-year term,
+  principal only) instead of a small credit. Each repayment the current
+  account pays is credited to the loan on the same day, and the repayment
+  standing order pays the loan account's own IBAN. Yousef's mortgage now owes
+  about AED 2.93m and shows 24 repayments.
+- Savings accounts earn a quarterly interest credit (3% a year), so they are
+  no longer frozen at their opening balance. The quarterly cadence keeps the
+  senior persona under the EXP-18 low-volume floor.
+- `corporate_treasury_listed` gains the AED 250,000 monthly term-finance
+  repayment its finance account was missing.
+- To stay inside the EXP-24 page-weight budgets, a few long historical comment
+  blocks in the generator were shortened. Behaviour is unchanged.
+
+### Fixed — underwriting income, salary payer, stale install copy
+
+- Underwriting Fallback A (no Payroll flag, so Median and Sparse) now follows
+  PRD §4.4: the largest credit that recurs on about the same day each month
+  (±3 days, ±10% amount, one per month, at least 3 months), valued at its
+  median. It used to sum every credit on the busiest calendar day and divide
+  by 12, so card repayments that shared day 27 turned Sara's 25,000 salary into
+  8,333 and a 106% DBR. Sara Median now shows 25,000 and 35%, and every salaried
+  persona's fallback matches its Rich (Payroll) figure. Fallback B contributors
+  carry the counterparty name instead of the removed `CreditorName`.
+- Salaried personas keep one employer for the whole history, with one payer
+  IBAN. Each month used to draw a new employer (15 across 24 salaries for Sara)
+  and the IBAN was keyed on the posting date. The rng sequence is unchanged, so
+  only the salary payer name and IBAN differ in generated bundles.
+- Install copy no longer implies the packages are on npm or PyPI: the explorer's
+  fixture-package card, the MCP stdio instructions in `/integrate` and the
+  package READMEs now build from a clone. `/integrate` also uses the working
+  embed URL (`/src/embed.html`; `/embed.html` now redirects there too), shows a
+  real per-account fixture filename, and says the MCP server covers banking,
+  insurance and ATM, not "Banking domain only".
+
+### Changed — explorer on phones, no redirect flash
+
+- On phones (≤760 px) the persona library and the endpoint tree collapse into
+  one-line "Customer · Change" and "Endpoint · Change" disclosures, and the seed,
+  language and numeral controls fold behind one "Seed and language" toggle. The
+  first payload now starts about 640 px down instead of about 1,350 px, the
+  transactions view no longer widens the page, and tap targets grow to 40 px
+  (80 under 24 px before, 12 after). Phone CSS lives in `src/phone.css` and the
+  behaviour in `src/ui/phone-layout.js`, loaded only at phone widths. Desktop is
+  unchanged.
+- The site root and `/integrate.html` redirect from a script in `<head>` before
+  anything paints, and keep the query string and hash. The "Continue to…" text
+  only shows without JavaScript.
+- The "Loading standards…" and "unknown" placeholders are gone; the spec pin fills
+  in once the spec loads.
+
+### Fixed
+
+- The "Compare with" row no longer shows when compare mode is off (its `display:
+  flex` overrode `hidden`).
+
+### Changed — MCP server on `mcp.openfinance-os.org`
+
+- The hosted MCP endpoint is now published as `https://mcp.openfinance-os.org/mcp`,
+  the canonical OF-OS Commons hostname from PRD D-13, across the README, `/integrate`,
+  `/connect`, the package README and the marketplace listing.
+- `MCP_PUBLIC_URL` (OAuth issuer) and the deploy smoke target move to the custom
+  domain. `data-sandbox.fly.dev` stays in `MCP_ALLOWED_HOSTS`, so existing connectors
+  keep working.
+- `FLY_OPS.md` documents the Fly certificate and Cloudflare DNS setup.
+
+### Added — v2.2-rc2 insurance preview
+
+- The insurance fixtures join the preview at `/fixtures/preview/v2.2-rc2/`: every
+  insurance persona, LFI profile, listed seed and role bundle, 2,460 responses,
+  validated against the vendored rc2 Insurance YAML (`spec.insurance.json` alongside).
+- Facts rc2 newly requires come from `src/generator/insurance/preview-v22.js`, read
+  from the same scenario's stable policy: quote `CoverType`, `PolicyStartDate` and
+  `PolicyEndDate` (replacing the free-text `LevelOfCover`), motor `RegistrationType`,
+  and home and renters address coordinates at the emirate's centre point.
+- rc2 keeps the v2.1 quote-composition defect, so the reviewed normalization now also
+  applies to the rc2 file, keyed to its hash. A test confirms the literal rc2 schema
+  still rejects every quote.
+- The preview builder restores any field the candidate makes mandatory that an LFI
+  profile redacted, from the same scenario's Rich envelope.
+
+### Added — v2.2-rc2 banking preview corpus
+
+- The banking fixtures are also published in the Standards v2.2-rc2 wire shape at
+  `/fixtures/preview/v2.2-rc2/` (index, manifest, spec and bundles), ahead of the
+  31 December 2026 Tier-1 release deadline. It covers every banking persona, LFI
+  profile, listed seed and role bundle: 3,936 responses.
+- The release candidate is vendored at `spec/preview/v2.2-rc2/`, pinned to commit
+  `4b0827a` on the upstream `v2.2-rc2-nebras` branch and by SHA-256 in
+  `spec/provenance.json`. `tools/parse-spec.mjs` emits
+  `dist/SPEC.preview.v2.2-rc2.json`.
+- `src/core/preview.js` re-shapes stable envelopes from the parsed candidate spec. The
+  only wire change in today's data is the transaction exchange rate, which becomes a
+  decimal string. Fields the candidate newly requires, such as the transaction
+  narrative, are checked as present and informative under every profile.
+- Every preview response validates strictly against the vendored candidate, keeps the
+  watermark and is labelled `_baselineStatus: "preview"`. v2.1 stays the default for
+  the explorer, packages, MCP server and `/fixtures/v1/`. PRD D-01 is amended
+  accordingly.
+
+### Fixed — spec parser types for `allOf` scalars
+
+- A field declared as `allOf` of a scalar `$ref` plus a description no longer emits a
+  second record of type `unknown`. In v2.1 this corrects
+  `FinanceRates.CalculationFrequency` on the product endpoint, which now shows its
+  type and enum, and it makes every v2.2 date-time field carry its type.
+
+### Added — Open Finance OS bar, dark mode, accessibility fixes
+
+- Every page except the embed opens with an Open Finance OS bar that links back to
+  openfinance-os.org and to the explorer.
+- Colours follow the system light or dark setting. There is no toggle and nothing is
+  stored. The embed and `/connect` stay light. Hard-coded alert colours are now tokens.
+- Accessibility: the explorer has a level-one heading, the seed help button is 24 px,
+  prose links on About and Integrate are underlined, Integrate code blocks take
+  keyboard focus, every About and Integrate paragraph sits inside `main`, and the
+  `/connect` journey cards use valid roles and heading levels. Axe reports no
+  violations on the explorer, About, Integrate, Labs or Connect in either theme.
+
+### Changed — guided labs run in the browser; public pages drop internal labels
+
+- `/src/labs.html` now runs each lab in the browser against the published static
+  fixtures (wire payloads only), with a Rich / Median / Sparse picker, and checks the
+  result against the answer key. The consent lab simulates the revocation step and
+  points to the local mock for a real HTTP 403. Local commands stay available.
+- `dist/labs.json` lists the fixture files each lab reads and its default seed.
+- Public pages, tooltips and persona narratives no longer cite internal requirement
+  and decision IDs (EXP-, NG-, D-), PRD sections or phase numbers, and the labs page
+  no longer says its timing target is "awaiting user validation".
+
+### Changed — MCP: four insurance tools and compact JSON (breaking for MCP clients)
+
+- The 28 per-line insurance tools (`get_<line>_policies`, `get_<line>_policy`,
+  `get_<line>_payment_details`, `get_<line>_quote` for seven lines) are replaced by
+  `get_insurance_policies`, `get_insurance_policy`, `get_insurance_payment_details`
+  and `get_insurance_quote`, each with an optional `line` argument that defaults to
+  the session's line. Multi-domain personas with several lines must pass `line`.
+  The server now lists 27 tools instead of 51, and the tool definitions shrink
+  from about 43,000 to 26,000 characters.
+- Tool results are compact JSON (resources stay pretty-printed): `get_transactions`
+  for the default persona drops from 107,000 to 77,000 characters and
+  `list_personas` from 35,000 to 22,000.
+
 ### 0.1.0 candidate — 8 October 2026
 
 - Reviewed official Errata 4 and pinned the effective stable files per domain. Preserved the literal insurance source defect and added a hash-scoped quote composition adapter, saved patch, strict validators, conditional badges and generated payload types.

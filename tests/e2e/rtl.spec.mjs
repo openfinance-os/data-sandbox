@@ -5,7 +5,7 @@
 // persona content (name_ar) lazy-merges from dist/data.i18n.json rather than
 // the eagerly-preloaded data.json (the EXP-24 perf split), and the numeral
 // toggle switches digit systems independently of language.
-import { test, expect, loadPersona } from './_fixtures.mjs';
+import { test, expect, loadPersona, openPhoneSettings } from './_fixtures.mjs';
 
 // salaried_expat_mid (Sara) is a stable banking persona used across the e2e
 // suite; it carries both name_ar and narrative_ar. Its Arabic given name is
@@ -55,6 +55,7 @@ test.describe('Arabic / RTL (D-10)', () => {
 
     // Switch to Arabic via the topbar toggle → dir flips, overlay lazy-merges,
     // persona name re-renders localized.
+    await openPhoneSettings(page);
     await page.locator('#lang-seg button[data-lang="ar"]').click();
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await expect(page.locator('#topbar-persona-name')).toContainText(AR_NAME);
@@ -63,6 +64,7 @@ test.describe('Arabic / RTL (D-10)', () => {
   test('numeral toggle switches digit systems independently of language', async ({ page }) => {
     await loadPersona(page, { persona: PERSONA, extraParams: { lang: 'ar' } });
 
+    await openPhoneSettings(page);
     const arab = page.locator('#numeral-seg button[data-numerals="arab"]');
     const latn = page.locator('#numeral-seg button[data-numerals="latn"]');
     // Arabic UI defaults to Arabic-Indic numerals (independent toggle, D-10).

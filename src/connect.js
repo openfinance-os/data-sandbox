@@ -1067,7 +1067,7 @@ function renderInstitutions() {
       el(
         'span',
         {},
-        "Descriptive of the persona's likely relationships per the persona manifest — not bound to any populate-rate profile (NG5 / D-14).",
+        "Descriptive of the persona's likely relationships per the persona manifest — not bound to any populate-rate profile.",
       ),
     );
     for (const s of slots) {
@@ -1190,7 +1190,7 @@ function renderJ1Discovery(body) {
       'Each row below is one real HTTP exchange — click ',
       el('strong', {}, 'Probe the live server'),
       ' to populate the metadata rows from the production deploy at ',
-      el('code', {}, 'data-sandbox.fly.dev'),
+      el('code', {}, 'mcp.openfinance-os.org'),
       '.',
     ]),
   );
@@ -1278,7 +1278,7 @@ function renderJ1Discovery(body) {
 async function probeLiveServer(btn) {
   btn.disabled = true;
   btn.textContent = 'Probing…';
-  const base = 'https://data-sandbox.fly.dev';
+  const base = 'https://mcp.openfinance-os.org';
   const targets = [
     { id: 'rfc9728', url: `${base}/.well-known/oauth-protected-resource` },
     { id: 'rfc8414', url: `${base}/.well-known/oauth-authorization-server` },
@@ -1625,7 +1625,7 @@ function renderConnected() {
     el(
       'div',
       { className: 'url-copy', 'aria-label': 'Sandbox MCP connector URL' },
-      'https://data-sandbox.fly.dev/mcp',
+      'https://mcp.openfinance-os.org/mcp',
     ),
     el(
       'a',
@@ -2338,7 +2338,7 @@ function renderJ2LFIs() {
   const sub = document.getElementById('j2-step-3-sub');
   const multi = state.j2Scope === 'multi';
   sub.textContent = multi
-    ? `${persona.name} — pick 2 to 4 anonymous LFI profiles. Each profile stands in for a regulated LFI authorized in the same consent grant. Per PRD NG5, profiles are never bound to real bank names.`
+    ? `${persona.name} — pick 2 to 4 anonymous LFI profiles. Each profile stands in for a regulated LFI authorized in the same consent grant. Profiles are never bound to real bank names.`
     : `${persona.name} — pick one anonymous LFI profile (the TPP requests consent from a single LFI through Al Tareq).`;
 
   const header = el('h4', {}, multi ? 'Pick 2–4 LFI profiles' : 'Pick one LFI profile');
@@ -2385,7 +2385,7 @@ function renderJ2LFIs() {
       el(
         'span',
         {},
-        'Descriptive — from persona manifest, never bound to a populate-rate profile (NG5 / D-14).',
+        'Descriptive — from persona manifest, never bound to a populate-rate profile.',
       ),
     );
     for (const role of ['primary', 'secondary', 'tertiary']) {

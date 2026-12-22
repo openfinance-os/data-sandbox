@@ -4,13 +4,20 @@
 
 import { rngInt } from '../prng.js';
 
-export function generateDirectDebits({ persona, accounts, rng, now }) {
+// Ledger collections for one commitment on one account, oldest first.
+export function collectionsFor(transactions, accountId, purpose) {
+  return (transactions ?? [])
+    .filter((t) => t._accountId === accountId && t._commitment === purpose && t.Status === 'Booked')
+    .sort((a, b) =>
+      a.BookingDateTime < b.BookingDateTime ? -1 : a.BookingDateTime > b.BookingDateTime ? 1 : 0,
+    );
+}
+
+// A mandate is listed only where the ledger collects it, and its previous
+// payment is the latest booked collection. rng draws are kept either way.
+export function generateDirectDebits({ persona, accounts, rng, transactions }) {
   const out = [];
   const currentAccounts = accounts.filter((a) => a._meta.kind === 'CurrentAccount');
-  // Phase 2.2 — per-slot commitment routing (same shape as
-  // generateStandingOrders). If any fixed_commitment declares at_slot,
-  // every commitment is routed via its slot; otherwise the legacy
-  // "all commitments on every CA" behaviour holds.
   const hasAtSlotCommitments = (persona.fixed_commitments ?? []).some((c) => c.at_slot != null);
   for (const acc of currentAccounts) {
     const accSlot = acc._meta?.slotKey ?? null;
@@ -19,31 +26,27 @@ export function generateDirectDebits({ persona, accounts, rng, now }) {
       if (hasAtSlotCommitments) return c.at_slot === accSlot;
       return true;
     });
-    dds.forEach((c, i) => {
-      const amount = c.amount_aed ?? rngInt(rng, c.amount_aed_band[0], c.amount_aed_band[1] + 1);
+    let n = 0;
+    for (const c of dds) {
+      if (c.amount_aed == null) rngInt(rng, c.amount_aed_band[0], c.amount_aed_band[1] + 1);
+      const mandate = `MAND-${rngInt(rng, 100000, 999999)}`;
+      const last = collectionsFor(transactions, acc.AccountId, c.purpose).at(-1);
+      if (!last) continue;
       out.push({
         _accountId: acc.AccountId,
-        DirectDebitId: `${acc.AccountId}-dd-${String(i + 1).padStart(2, '0')}`,
-        MandateIdentification: `MAND-${rngInt(rng, 100000, 999999)}`,
+        DirectDebitId: `${acc.AccountId}-dd-${String(++n).padStart(2, '0')}`,
+        MandateIdentification: mandate,
         DirectDebitStatusCode: 'Active',
         Name: prettyPurpose(c.purpose),
         Frequency: 'Monthly',
-        PreviousPaymentDateTime: prevPaymentIso(now),
-        PreviousPaymentAmount: { Amount: amount.toFixed(2), Currency: acc.Currency },
+        PreviousPaymentDateTime: last.BookingDateTime,
+        PreviousPaymentAmount: { ...last.Amount },
       });
-    });
+    }
   }
   return out;
 }
 
 function prettyPurpose(p) {
   return p.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-}
-
-function prevPaymentIso(now) {
-  const d = new Date(now.getTime());
-  d.setUTCDate(5);
-  d.setUTCMonth(d.getUTCMonth() - 1);
-  d.setUTCHours(11, 0, 0, 0);
-  return d.toISOString().replace(/\.\d{3}Z$/, 'Z');
 }

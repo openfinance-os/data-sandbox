@@ -52,3 +52,21 @@ surnames:
   - Singh
   - Subramanian
   - Verma
+# Subset of given_names that are female; drives Gender and Salutation
+# (src/generator/person.js). Every other given name is male.
+female_given_names:
+  - Aanya
+  - Aditi
+  - Anjali
+  - Maria
+  - Deepa
+  - Divya
+  - Kavya
+  - Meera
+  - Neha
+  - Pooja
+  - Priya
+  - Riya
+  - Sara
+  - Sneha
+  - Tanvi

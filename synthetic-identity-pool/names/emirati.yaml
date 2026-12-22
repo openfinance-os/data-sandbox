@@ -40,3 +40,16 @@ surnames:
   - Al Shamsi
   - Al Suwaidi
   - Al Zaabi
+# Subset of given_names that are female; drives Gender and Salutation
+# (src/generator/person.js). Every other given name is male.
+female_given_names:
+  - Aisha
+  - Aliyah
+  - Fatima
+  - Hessa
+  - Latifa
+  - Maitha
+  - Mariam
+  - Noura
+  - Reem
+  - Salama

@@ -143,6 +143,7 @@ function buildMotorBundle({ persona, lfi, seed, pools, now }) {
     names: p.names,
     rng,
     now,
+    seed,
   });
 
   // Phase 2.2 — if the persona declares a cross_domain_link from the
@@ -214,6 +215,7 @@ function buildHealthBundle({ persona, lfi, seed, pools, now }) {
     names: p.names,
     rng,
     now,
+    seed,
   });
 
   // Health PolicyHolder also carries an Employment block (different schema
@@ -223,6 +225,7 @@ function buildHealthBundle({ persona, lfi, seed, pools, now }) {
 
   const { product, policyNumber, startDate, endDate } = generateHealthProduct({
     persona,
+    policyHolder,
     names: p.names,
     rng,
     now,
@@ -277,6 +280,7 @@ function buildRentersBundle({ persona, lfi, seed, pools, now }) {
     names: p.names,
     rng,
     now,
+    seed,
   });
 
   const { product, policyNumber, startDate, endDate } = generateRentersProduct({
@@ -342,6 +346,7 @@ function buildEmploymentBundle({ persona, lfi, seed, pools, now }) {
     names: p.names,
     rng,
     now,
+    seed,
   });
   const policyHolder = {
     ...basePolicyHolder,
@@ -404,6 +409,7 @@ function buildTravelBundle({ persona, lfi, seed, pools, now }) {
     names: p.names,
     rng,
     now,
+    seed,
   });
 
   const { product, policyNumber, startDate, endDate } = generateTravelProduct({
@@ -462,6 +468,7 @@ function buildLifeBundle({ persona, lfi, seed, pools, now }) {
     names: p.names,
     rng,
     now,
+    seed,
   });
 
   // Phase 2.2 — if the persona declares a cross_domain_link from the
@@ -476,6 +483,7 @@ function buildLifeBundle({ persona, lfi, seed, pools, now }) {
   const { product, policyNumber, startDate, endDate } = generateLifeProduct({
     persona,
     policyHolder,
+    holderEid: identity.EmiratesId?.EmiratesIdNumber,
     names: p.names,
     banks: p.banks,
     rng,
@@ -535,6 +543,7 @@ function buildHomeBundle({ persona, lfi, seed, pools, now }) {
     names: p.names,
     rng,
     now,
+    seed,
   });
 
   // Resolve mortgage bank deterministically up front so home-policy.js can

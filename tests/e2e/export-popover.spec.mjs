@@ -6,7 +6,7 @@
 // MCP). The keyboard contract is the load-bearing surface: ⌘E opens, Esc
 // closes, tabs are keyboard-navigable, Copy is reachable via Tab.
 
-import { test, expect, loadPersona } from './_fixtures.mjs';
+import { test, expect, loadPersona, openPhoneNav } from './_fixtures.mjs';
 
 test.describe('Export popover (PR #6)', () => {
   test('Cmd+E opens, Esc closes', async ({ page, browserName }) => {
@@ -136,6 +136,7 @@ test.describe('Export popover (PR #6)', () => {
     page,
   }) => {
     await loadPersona(page);
+    await openPhoneNav(page);
     const invokingControl = page.locator('.nav-endpoint').first();
     for (let attempt = 0; attempt < 2; attempt += 1) {
       await invokingControl.focus();

@@ -6,12 +6,8 @@
 // contributors so a user can audit how the number was computed.
 import { REFERENCE_DATE } from '../core/scenario.js';
 
-// Spec-correct counterparty extraction: AETransaction has no top-level
-// CreditorName / DebtorName fields. The counterparty's legal name lives
-// in DebtorAccount.Name on Credit transactions (the persona received
-// from this party) and in CreditorAccount.Name on Debit transactions
-// (the persona paid this party). Returns null when the field isn't
-// populated by the LFI profile (Sparse strips it).
+// Counterparty name: DebtorAccount.Name on credits, CreditorAccount.Name on
+// debits (v2.1 has no top-level CreditorName). Null when the LFI omits it.
 function counterpartyOf(t) {
   if (t?.CreditDebitIndicator === 'Credit') {
     return t?.DebtorAccount?.Name ?? t?.DebtorAgent?.Name ?? null;
@@ -77,6 +73,38 @@ export function lowVolumeGuard(transactions, now) {
   };
 }
 
+// Largest recurring credit: day ±3, amount ±10%, one per month, >= 3 months.
+// Each credit anchors a series; the largest median wins.
+function recurringCreditSeries(credits) {
+  const items = credits
+    .map((t) => ({
+      t,
+      aed: toAed(parseFloat(t.Amount.Amount), t.Amount.Currency),
+      day: new Date(t.BookingDateTime).getUTCDate(),
+    }))
+    .filter((x) => x.aed > 0)
+    .sort((a, b) => a.t.BookingDateTime.localeCompare(b.t.BookingDateTime));
+  let best = null;
+  for (const a of items) {
+    const byMonth = new Map();
+    for (const x of items) {
+      const k = x.t.BookingDateTime.slice(0, 7);
+      const gap = Math.abs(x.aed - a.aed);
+      if (Math.abs(x.day - a.day) > 3 || gap > a.aed / 10) continue;
+      if (!byMonth.has(k) || gap < Math.abs(byMonth.get(k).aed - a.aed)) byMonth.set(k, x);
+    }
+    if (byMonth.size < 3) continue;
+    const v = [...byMonth.values()];
+    const s = v.map((x) => x.aed).sort((p, q) => p - q);
+    const m = s.length >> 1;
+    const monthlyAed = s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+    if (!best || monthlyAed > best.monthlyAed) {
+      best = { monthlyAed, day: a.day, txns: v.map((x) => x.t) };
+    }
+  }
+  return best;
+}
+
 /**
  * Implied monthly net income — PRD §4.4 pinned formula chain:
  *   1. Trailing-12-month average of credits where Flags includes 'Payroll'.
@@ -109,38 +137,21 @@ export function computeImpliedIncome(transactions, now) {
         TransactionId: t.TransactionId,
         BookingDateTime: t.BookingDateTime,
         Amount: t.Amount,
-        // Spec-correct path: salary employer lives in DebtorAccount.Name on
-        // a Credit transaction (AECashAccount6_1 permits Name). The legacy
-        // top-level CreditorName field has been removed (not in v2.1 spec).
         CounterpartyName: counterpartyOf(t),
         Flags: t.Flags,
       })),
     };
   }
 
-  // Fallback A: largest recurring credit on same calendar day each month
-  const byDay = new Map();
-  for (const t of inWindow) {
-    const day = new Date(t.BookingDateTime).getUTCDate();
-    if (!byDay.has(day)) byDay.set(day, []);
-    byDay.get(day).push(t);
-  }
-  let bestDay = null;
-  for (const [day, txns] of byDay) {
-    if (txns.length < 3) continue;
-    if (!bestDay || txns.length > bestDay.txns.length) bestDay = { day, txns };
-  }
-  if (bestDay) {
-    const sumAed = bestDay.txns.reduce(
-      (acc, t) => acc + toAed(parseFloat(t.Amount.Amount), t.Amount.Currency),
-      0,
-    );
+  // Fallback A: largest recurring credit, same day each month, >= 3 months.
+  const series = recurringCreditSeries(inWindow);
+  if (series) {
     return {
-      value: sumAed / 12,
+      value: series.monthlyAed,
       currency: 'AED',
       source: 'fallback-a',
-      sourceLabel: `Fallback A — largest recurring credit on day ${bestDay.day} (${bestDay.txns.length} occurrences)`,
-      contributors: bestDay.txns.map((t) => ({
+      sourceLabel: `Fallback A — largest recurring credit, around day ${series.day} each month (${series.txns.length} occurrences)`,
+      contributors: series.txns.map((t) => ({
         TransactionId: t.TransactionId,
         BookingDateTime: t.BookingDateTime,
         Amount: t.Amount,
@@ -149,9 +160,7 @@ export function computeImpliedIncome(transactions, now) {
     };
   }
 
-  // Fallback B: top recurring counterparty (DebtorAccount.Name cluster
-  // for credits, CreditorAccount.Name for debits — the spec-correct path
-  // post the v2.1-conformance pass that removed the legacy CreditorName).
+  // Fallback B: top recurring counterparty.
   const byCounterparty = new Map();
   for (const t of inWindow) {
     const key = counterpartyOf(t) ?? '(unnamed)';
@@ -177,7 +186,7 @@ export function computeImpliedIncome(transactions, now) {
         TransactionId: t.TransactionId,
         BookingDateTime: t.BookingDateTime,
         Amount: t.Amount,
-        CreditorName: t.CreditorName,
+        CounterpartyName: counterpartyOf(t),
       })),
     };
   }

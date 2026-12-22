@@ -24,6 +24,19 @@ if (!SITE_STAGED) {
   });
 } else
   describe('EXP-28..EXP-31 staging contract', () => {
+    it('stages the guide sitemap and compatibility redirect without indexing the app', () => {
+      const sitemap = fs.readFileSync(need('sitemap.xml').p, 'utf8');
+      const guide = fs.readFileSync(need('src/integrate.html').p, 'utf8');
+      const root = fs.readFileSync(need('index.html').p, 'utf8');
+      const alias = fs.readFileSync(need('integrate.html').p, 'utf8');
+      const canonical = 'https://data-sandbox.openfinance-os.org/src/integrate.html';
+      expect([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1])).toEqual([canonical]);
+      expect(guide).toContain(`rel="canonical" href="${canonical}"`);
+      expect(alias).toContain('content="0; url=src/integrate.html"');
+      expect(root).toContain('name="robots" content="noindex"');
+      expect(root).toContain('href="https://data-sandbox.openfinance-os.org/src/index.html"');
+    });
+
     it('vendors only the exact PostHog slim bundle, not the full SDK', () => {
       const sdk = fs.readFileSync(
         path.join(repoRoot, 'node_modules/posthog-js/dist/module.slim.js'),
@@ -117,6 +130,29 @@ if (!SITE_STAGED) {
       expect(headers).toMatch(/\/fixtures\/v1\/\*/);
       expect(headers).toMatch(/Access-Control-Allow-Origin: \*/);
       expect(headers).toMatch(/Cache-Control: public/);
+    });
+
+    it('stages the v2.2-rc2 preview beside, not instead of, /fixtures/v1/', () => {
+      const base = 'fixtures/preview/v2.2-rc2';
+      const index = JSON.parse(fs.readFileSync(need(`${base}/index.json`).p, 'utf8'));
+      expect(index.status).toBe('preview');
+      expect(index.baseline).toBe('v2.2-rc2');
+      const spec = JSON.parse(fs.readFileSync(need(`${base}/spec.json`).p, 'utf8'));
+      expect(spec.specVersion).toBe('v2.2-rc2');
+      expect(index.domains).toEqual(['banking', 'insurance']);
+      const insuranceSpec = JSON.parse(
+        fs.readFileSync(need(`${base}/spec.insurance.json`).p, 'utf8'),
+      );
+      expect(insuranceSpec.specVersion).toBe('v2.2-rc2');
+      const persona = index.personas.banking[0];
+      const manifest = JSON.parse(fs.readFileSync(need(`${base}/manifest.json`).p, 'utf8'));
+      const entry = Object.values(manifest.fixtures).find((f) => f.personaId === persona);
+      const accounts = need(`${base}/${entry.endpoints['/accounts']}`);
+      expect(accounts.exists).toBe(true);
+      const stable = JSON.parse(fs.readFileSync(need('fixtures/v1/index.json').p, 'utf8'));
+      expect(stable.specVersion).toMatch(/^v2\.1/);
+      const headers = fs.readFileSync(need('_headers').p, 'utf8');
+      expect(headers).toMatch(/\/fixtures\/preview\/\*\n[^\n]*\n  Access-Control-Allow-Origin: \*/);
     });
 
     it('TPP demo panel snippet patterns are exercised by url.js (EXP-30)', async () => {

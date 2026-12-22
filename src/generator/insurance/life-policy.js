@@ -22,6 +22,7 @@ import {
   dobFromAge,
   genEmiratesId,
   genVisaNumber,
+  withBirthYear,
 } from './identity.js';
 
 const CHANNEL_MAP = channelMap({ InvFinInst: 'InvFinInst' });
@@ -37,7 +38,7 @@ function genMobileNumber(rng) {
   return `+9715${String(digits).padStart(8, '0')}`;
 }
 
-function generateInsuredParties({ persona, policyHolder, names, rng, now }) {
+function generateInsuredParties({ persona, policyHolder, holderEid, names, rng, now }) {
   const l = persona.life;
   const out = [];
 
@@ -56,7 +57,8 @@ function generateInsuredParties({ persona, policyHolder, names, rng, now }) {
       EmailAddress: policyHolder.EmailAddress,
       Address: policyHolder.Address,
       Identity: {
-        EmiratesId: { EmiratesIdNumber: genEmiratesId(rng) },
+        // The life assured is the policyholder: same ID (the draw still runs).
+        EmiratesId: { EmiratesIdNumber: ((drawn) => holderEid ?? drawn)(genEmiratesId(rng)) },
         ...(persona.demographics.has_visa
           ? { Visa: { VisaType: 'Residence', VisaNumber: genVisaNumber(rng) } }
           : {}),
@@ -69,18 +71,20 @@ function generateInsuredParties({ persona, policyHolder, names, rng, now }) {
     const given = dep.given_name ?? draw.given;
     const surname = dep.surname ?? draw.surname;
     const nationality = NATIONALITY_BY_POOL[persona.demographics.nationality_pool] ?? 'ARE';
-    out.push({
-      FirstName: given,
-      LastName: surname,
-      Gender: dep.gender ?? (rng() < 0.5 ? 'Male' : 'Female'),
-      DateOfBirth: dobFromAge(dep.age, rng, now),
-      Nationality: nationality,
-      MobileNumber: genMobileNumber(rng),
-      Address: policyHolder.Address,
-      Identity: {
-        EmiratesId: { EmiratesIdNumber: genEmiratesId(rng) },
-      },
-    });
+    out.push(
+      withBirthYear({
+        FirstName: given,
+        LastName: surname,
+        Gender: dep.gender ?? (rng() < 0.5 ? 'Male' : 'Female'),
+        DateOfBirth: dobFromAge(dep.age, rng, now),
+        Nationality: nationality,
+        MobileNumber: genMobileNumber(rng),
+        Address: policyHolder.Address,
+        Identity: {
+          EmiratesId: { EmiratesIdNumber: genEmiratesId(rng) },
+        },
+      }),
+    );
   }
   return out;
 }
@@ -124,6 +128,7 @@ function generateFinanceAgainstPolicy({ persona, banks, rng, preferredBank }) {
 export function generateLifeProduct({
   persona,
   policyHolder,
+  holderEid,
   names,
   banks,
   rng,
@@ -168,7 +173,7 @@ export function generateLifeProduct({
 
   const product = {
     Policy: policy,
-    InsuredParties: generateInsuredParties({ persona, policyHolder, names, rng, now }),
+    InsuredParties: generateInsuredParties({ persona, policyHolder, holderEid, names, rng, now }),
   };
 
   const beneficiaries = generateBeneficiaries({ persona, names, rng });

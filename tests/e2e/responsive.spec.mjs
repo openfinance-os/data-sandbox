@@ -11,7 +11,7 @@
 // The 1100–1279 band is the test window. ≤1099 px has its own overlay model
 // (existing behavior, untouched). ≥1280 px keeps the two-panes-open layout.
 
-import { test, expect, loadPersona } from './_fixtures.mjs';
+import { test, expect, loadPersona, openPhonePersonas } from './_fixtures.mjs';
 
 test.describe('responsive panel collapse (PR #1)', () => {
   test('auto-collapses field-detail at 1200 px on first load', async ({ page }) => {
@@ -100,6 +100,7 @@ test.describe('phone layout — document scrolls so chrome cannot trap the panes
     await expect(table).toBeInViewport();
 
     // The persona library is also reachable.
+    await openPhonePersonas(page);
     await expect(page.locator('.persona-card').first()).toBeVisible();
   });
 

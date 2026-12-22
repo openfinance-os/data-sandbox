@@ -1,31 +1,14 @@
-// Multi-LFI footprint surfaces (D-14 + Phase D + Slice 7). Three concerns
-// share this module because they share the same deterministic IBAN
-// derivation and footprint walk:
-//
-// 1. `buildCrossLfiSelfBeneficiaries` — injects one self-at-other-LFI
-//    beneficiary per declared non-primary footprint slot into the primary
-//    bundle (the visible "I sweep operating → savings at another bank"
-//    shape). Each carries a real-UAE bank Name + synthetic BIC + a
-//    deterministic synthetic IBAN keyed on (persona_id, role, bank).
-//
-// 2. `buildRoleBundle` — full Phase D: generates separate secondary /
-//    tertiary bundles staged at `bundles/<persona>/<role>/<lfi>/seed-<n>/`.
-//    Projects the persona to a minimal "role persona" with one account at
-//    the role's deterministically-picked bank, then runs `buildBundle()`.
-//    The projected account's IBAN matches the `self-to-<role>` beneficiary's
-//    IBAN byte-exactly, so the cross-bundle reference loop closes.
-//
-// 3. `computeCrossLfiLedger` + `derivePrimaryAccountIban` — Slice 7 cross-
-//    LFI mirror ledger: monthly self-sweep outflows on the primary across
-//    the cross-LFI history window
-//    bundle's transactions, byte-mirrored as inflows in the corresponding
-//    role bundle. Ledger is a pure function of (persona, pool, now) — no
-//    dependency on the bundle's `seed` — so the same economic event
-//    appears identically in two LFI feeds without any out-of-band id.
-//
-// All IBANs emitted here are mod-97 valid (`mod97IbanCheck`) and the role
-// derivation is independent of `seed` so the cross-bundle identity holds
-// regardless of which (lfi, seed) tuple is fetched.
+// Multi-LFI footprint surfaces (D-14, Phase D, Slice 7), sharing one
+// deterministic IBAN derivation and footprint walk:
+// 1. buildCrossLfiSelfBeneficiaries: one self-at-other-LFI beneficiary per
+//    non-primary slot in the primary bundle.
+// 2. buildRoleBundle: secondary/tertiary bundles at
+//    bundles/<persona>/<role>/<lfi>/seed-<n>/, whose account IBAN equals the
+//    self-to-<role> beneficiary IBAN.
+// 3. computeCrossLfiLedger + derivePrimaryAccountIban: monthly self-sweeps,
+//    outflow in the primary and byte-mirrored inflow in the role bundle.
+// IBANs are mod-97 valid and independent of seed, so cross-bundle identity
+// holds for any (lfi, seed).
 
 import { makePrng, rngInt } from '../prng.js';
 import { mod97IbanCheck } from './identity.js';
@@ -42,25 +25,12 @@ import { attachBankTransactionCode } from './banking/transaction-codes.js';
 // maxLength: a 33-char persona-slug + "-acct-01" + "-xN" = 39.
 
 /**
- * Normalise a persona's `multi_lfi_footprint` to a canonical
- * `{ slots: [...] }` shape. Accepts either:
- *
- *   - Legacy (D-14): `{ primary, secondary?, tertiary? }` where each
- *     slot is `{ role, lfi_default, plausible_lfi_candidates }`. Walked
- *     in fixed primary→secondary→tertiary order.
- *   - Phase 2.2+: `{ slots: [{ key, role, lfi_default,
- *     plausible_lfi_candidates }, ...] }` — slots[0] is the primary,
- *     slots[1..] are the role-bundle slots.
- *
- * Returns: `{ slots: [...] }` with each slot carrying:
- *   - `key`     — the URL/identifier segment ('primary' for slots[0] in
- *                 the legacy shape; persona-declared kebab id in the
- *                 array shape).
- *   - `role`, `lfi_default`, `plausible_lfi_candidates` — pass-through.
- *   - `xCode`   — 'x{i+1}' BeneficiaryId suffix (slot 1 → 'x2', etc.)
- *   - `txCode`  — 's{i+1}' TransactionId suffix (slot 1 → 's2', etc.)
- *
- * Returns null for missing / empty footprints.
+ * Normalise `multi_lfi_footprint` to `{ slots: [...] }`. Accepts the legacy
+ * `{ primary, secondary?, tertiary? }` shape or Phase 2.2 `{ slots }`
+ * (slots[0] is the primary). Each slot gets `key` ('primary' for legacy
+ * slot 0), pass-through `role`/`lfi_default`/`plausible_lfi_candidates`,
+ * `xCode` ('x{i+1}', BeneficiaryId) and `txCode` ('s{i+1}', TransactionId).
+ * Null for a missing or empty footprint.
  */
 export function normalizeFootprint(footprint) {
   if (!footprint) return null;
@@ -232,26 +202,11 @@ function pickRoleBank(personaId, slotKey, slot, counterpartyBanksPool) {
  * SME owner's outbound self-transfer.
  */
 /**
- * Slice 5 — full Phase D role-bundle generation.
- *
- * For each non-primary footprint slot, project a minimal "role persona"
- * with a single account at the role's deterministically-picked bank,
- * then run the standard buildBundle() pipeline so the result is a
- * spec-validated v2.1 envelope set. The projected persona's account
- * pre-pins the bank + IBAN via accounts.js's _bankOverride / _ibanOverride
- * hooks, so the IBAN BYTE-MATCHES the cross-LFI self-IBAN already
- * surfaced as a `self-to-<role>` beneficiary in the primary bundle —
- * closing the cross-bundle reference loop. A TPP / accounting system
- * fetching both bundles can reconcile them by IBAN identity.
- *
- * Stage layout (D-11 forward-compat): primary stays at the historical
- * `bundles/<persona>/<lfi>/seed-<n>/` URL contract; secondary/tertiary
- * land at the new `bundles/<persona>/<role>/<lfi>/seed-<n>/` slot. No
- * existing fixture URL changes.
- *
- * Account-type heuristic: islamic_deposit + escrow → Savings; everything
- * else → CurrentAccount. The currency follows the primary bundle's
- * default (AED) unless the role implies USD (trade_finance).
+ * Slice 5 / Phase D: project a one-account "role persona" at the slot's
+ * bank, pre-pinning bank and IBAN (accounts.js _bankOverride/_ibanOverride)
+ * so the role bundle's IBAN matches the primary's self-to-<role>
+ * beneficiary. islamic_deposit and escrow roles get Savings, others
+ * CurrentAccount; USD for trade_finance, else AED.
  */
 export function projectPersonaForRole(persona, slotKey, bank) {
   // ROLE_TO_ACCOUNT_TYPE is consulted ONLY on the legacy single-account
@@ -443,23 +398,10 @@ export function findInsuranceCrossDomainLink(persona, line) {
 }
 
 /**
- * Slice 7 — primary-side anchor IBAN for cross-LFI mirror transactions.
- *
- * For personas with `multi_lfi_footprint`, the primary bundle's first
- * CurrentAccount IBAN is overridden to a deterministic synthetic value
- * keyed on (persona_id, accountIndex). The IBAN uses bank_code "999"
- * (synthetic / anonymous, doesn't bind to any named pool bank — NG5-safe)
- * with mod-97 check digits computed over AE + 999 + 16-digit account.
- *
- * Why deterministic: cross-LFI mirror transactions in role bundles
- * carry DebtorAccount.Identification = primary's IBAN. To make that
- * pointer valid without re-running the primary buildBundle, both
- * sides compute this IBAN from the same persona + index inputs.
- *
- * Anonymity: AE99 + bank_code 999 means the IBAN is visibly a sandbox
- * synthetic — no leak of "primary banks at any specific pool bank."
- * The Servicer field on the primary's account stays at the
- * existing synthetic SYNAEAA BIC.
+ * Slice 7: the primary's first CurrentAccount IBAN for footprint personas,
+ * keyed on (persona_id, accountIndex), bank code 999 (synthetic, NG5-safe),
+ * mod-97 valid. Role bundles compute the same value for their
+ * DebtorAccount pointer without rebuilding the primary.
  */
 export function derivePrimaryAccountIban(personaId, accountIndex) {
   const rng = makePrng(personaId, 'primary-account-iban', String(accountIndex));
@@ -471,34 +413,11 @@ export function derivePrimaryAccountIban(personaId, accountIndex) {
 }
 
 /**
- * Slice 7 — cross-LFI mirror ledger.
- *
- * Returns deterministic paired transactions for personas with
- * `multi_lfi_footprint`. For each declared non-primary slot, emits
- * one monthly self-sweep event per month in the trailing
- * CROSS_LFI_HISTORY_MONTHS window. Each event has a primary-side
- * outflow and a role-side
- * inflow with byte-matching:
- *   - Amount.Amount + Amount.Currency
- *   - TransactionDateTime + BookingDateTime + ValueDateTime
- *   - Reference / TransactionInformation
- *   - cross-pointers via CreditorAccount.Identification (on primary)
- *     and DebtorAccount.Identification (on role) — both are mod-97
- *     valid IBANs whose identity proves "same persona, two banks."
- *
- * The TransactionId per side is keyed on slotKey + monthIndex so an
- * accounting integration can match by id alone if it wants, without
- * fuzzy date-window joins.
- *
- * Returns: { primary: [...], secondary: [...], tertiary: [...] }
- *   - primary[i]:   _accountId = persona's first CurrentAccount AccountId,
- *                   CreditDebitIndicator='Debit', shape = outflow.
- *   - secondary[i]: _accountId = role-bundle's account[0] AccountId
- *                   (same slug pattern: <persona-slug>-acct-01),
- *                   CreditDebitIndicator='Credit', shape = inflow.
- *
- * Pure function — no rng dependency on bundle seed; same persona +
- * footprint → byte-identical ledger. EXP-05 across bundles is preserved.
+ * Slice 7 cross-LFI mirror ledger: per non-primary slot, one self-sweep a
+ * month over CROSS_LFI_HISTORY_MONTHS. The primary-side Debit and the
+ * role-side Credit share amount, dates, reference and narrative, point at
+ * each other's IBAN, and have TransactionIds keyed on slot and month.
+ * Returns { primary, secondary, tertiary }. Pure in (persona, pool, now).
  */
 // Cross-LFI ledger history depth — imported from ./constants.js so it stays
 // in lock-step with the transaction + statement windows by construction.

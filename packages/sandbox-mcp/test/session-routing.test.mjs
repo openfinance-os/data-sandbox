@@ -120,7 +120,7 @@ describe('Fly multi-instance session routing', () => {
     ]) {
       const result = await connection.client.callTool({ name: 'get_session', arguments: {} });
       expect(JSON.parse(result.content[0].text).persona).toBe(persona);
-      expect((await connection.client.listTools()).tools).toHaveLength(51);
+      expect((await connection.client.listTools()).tools).toHaveLength(27);
     }
     expect(replays.filter((r) => r.method === 'POST').length).toBeGreaterThanOrEqual(8);
     await a.transport.terminateSession();

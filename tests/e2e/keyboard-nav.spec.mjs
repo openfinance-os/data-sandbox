@@ -9,7 +9,7 @@
 // Console / pageerror catcher is provided globally by `_fixtures.mjs` — any
 // console error fails the test.
 
-import { test, expect, loadPersona } from './_fixtures.mjs';
+import { test, expect, loadPersona, openPhonePersonas } from './_fixtures.mjs';
 
 // Press Tab until document.activeElement matches `selector` (evaluated in the
 // page). Returns true when reached; false when maxTabs presses weren't enough.
@@ -34,6 +34,7 @@ test('persona card is reachable by Tab and activates with Enter — C-A1', async
 
   // Tab from the top of the page until focus lands on the activation button
   // of a card that is NOT already active.
+  await openPhonePersonas(page);
   const reached = await tabUntilFocused(page, '.persona-card:not(.active) button.persona-name');
   expect(reached, 'Tab never reached an inactive persona card').toBe(true);
 
@@ -52,6 +53,7 @@ test('persona card is reachable by Tab and activates with Enter — C-A1', async
 
 test('persona activation remains a native Space-key action — C-A1', async ({ page }) => {
   await loadPersona(page);
+  await openPhonePersonas(page);
   const reached = await tabUntilFocused(page, '.persona-card:not(.active) button.persona-name');
   expect(reached, 'Tab never reached an inactive persona card').toBe(true);
   const targetId = await page.evaluate(

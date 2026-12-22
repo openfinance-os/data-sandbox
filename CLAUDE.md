@@ -7,13 +7,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Phases 1 through 2.3 have shipped. The repo contains source, tests, build tooling, three distribution packages (npm + PyPI + MCP server), two worked TPP integration examples, and a stage-to-`_site/` pipeline. The PRD remains the source of truth for new features and decisions — **do not invent behaviour that contradicts it.**
 
 Key documents in the repo:
-- `PRD_OF_Data_Explorer.md` (v0.9, draft) — the product spec.
-- `IMPLEMENTATION_PLAN.md` — current execution plan.
-- `PHASE2_INSURANCE_PLAN.md` — Phase 2 insurance-domain plan (motor MVP partially landed).
+- `PRD_OF_Data_Explorer.md` (draft; the version is in its header) — the product spec.
+- `APP_IMPROVEMENT_PLAN.md` — current execution plan (consolidates the open remainders of the archived plans).
+- `archive/` — superseded and historical planning docs: `IMPLEMENTATION_PLAN.md` (Phase 0–1.5), `PHASE2_INSURANCE_PLAN.md` (Phase 2.0–2.1, shipped), and the three `PRD_OF_Data_Explorer_*` companions below.
 - `CHANGELOG.md` — running log of shipped slices.
-- `PRD_OF_Data_Explorer_Review.md` — historical (Tier-1 items folded into v0.5–v0.8; remainder closed in v0.9).
-- `PRD_OF_Data_Explorer_Spec_Validation.md` — applies to the prototype HTML, not the PRD.
-- `PRD_OF_Data_Explorer_Deployment.md` — superseded (hosting locked to OF-OS Commons per D-05).
+- `archive/PRD_OF_Data_Explorer_Review.md` — historical (Tier-1 items folded into v0.5–v0.8; remainder closed in v0.9).
+- `archive/PRD_OF_Data_Explorer_Spec_Validation.md` — applies to the prototype HTML, not the PRD.
+- `archive/PRD_OF_Data_Explorer_Deployment.md` — superseded (hosting locked to OF-OS Commons per D-05).
 - `archive/of-sandbox-prototype.html` — original single-file prototype; basis for the v1 build. Kept for historical reference only (see `archive/README.md`).
 
 ## What the product is
@@ -34,14 +34,14 @@ An interactive, **client-side static** sandbox that lets a TPP-perspective user 
 ## Repo layout
 
 - `src/` — frontend sources (vanilla JS) and portable shared core.
-- `spec/` — vendored OpenAPI YAMLs (banking v2.1-errata2, insurance v2.1-errata3, ATM Locator) + `lfi-bands.{banking,insurance,atm}.yaml`.
+- `spec/` — vendored OpenAPI YAMLs (banking v2.1-errata2, insurance v2.1-errata3, ATM Locator) + `lfi-bands.{banking,insurance,atm}.yaml`; `spec/preview/v2.2-rc2/` holds the pinned banking and insurance release candidates for the preview corpus.
 - `tools/` — spec parser, data builder, fixture-package builders, site stager, lints.
 - `personas/` — YAML persona manifests (21 banking-only + 9 insurance-only + 8 multi-domain = 38 customer personas, plus the `atm-directory` infrastructure persona = 39 manifests; the banking domain renders 29 personas and the insurance domain renders 17, with the 8 multi-domain personas counted under both).
 - `synthetic-identity-pool/` — name/IBAN/phone/DOB pools.
 - `tests/` — Vitest suites (spec validation, replay, LFI bands, fixture-package, integrate-staging, journey-coherence, etc.) + Playwright e2e under `tests/e2e/`.
 - `packages/sandbox-fixtures/` — `@openfinance-os/sandbox-fixtures` (npm). Exports: `loadFixture`, `loadJourney`, `buildBundle`, `expandRecipe`, `encodeRecipe`, `recipeHash`, `validateRecipe`, `listPersonas`, `listEndpoints`, `loadSpec`, `getPools`, `manifest`.
 - `packages/sandbox-fixtures-py/` — PyPI mirror (same fixture data, Python loader).
-- `packages/sandbox-mcp/` — `@openfinance-os/sandbox-mcp`, MCP server wrapping the fixture package (stdio + Streamable HTTP transports; deployed at `https://data-sandbox.fly.dev/mcp`).
+- `packages/sandbox-mcp/` — `@openfinance-os/sandbox-mcp`, MCP server wrapping the fixture package (stdio + Streamable HTTP transports; deployed at `https://mcp.openfinance-os.org/mcp`).
 - `examples/tpp-budgeting-demo/` — worked TPP integration (HTML + `app.js` + Postman collection).
 - `examples/accounting-multi-bank-demo/` — multi-LFI role-bundle reconciliation demo (cross-LFI ledger by IBAN identity).
 - `dist/` — build outputs (`SPEC.json`, `SPEC.insurance.json`, `SPEC.atm.json`, `data.json`, `data.i18n.json`, `avatars.json`, `domains.json`); gitignored.
@@ -63,7 +63,7 @@ An interactive, **client-side static** sandbox that lets a TPP-perspective user 
 
 Documented end-to-end in `src/integrate.html`; verified in the test harness. Five ways a TPP gets persona data, sharing domain-specific wire envelopes (ATM omits Links):
 
-1. **Static fixtures** — `…/fixtures/v1/bundles/<persona>/<lfi>/seed-<n>/<endpoint>.json`. Built by `stage-site.mjs`. `_site/_headers` declares `Access-Control-Allow-Origin: *` and `Cache-Control: public, max-age=600` on `/fixtures/v1/*`. Note: GitHub Pages (the current deploy target) ignores `_headers` directives, but it serves `Access-Control-Allow-Origin: *` by default, so EXP-28 still holds. The cache directives are no-ops on GH Pages — they take effect only on Netlify / Cloudflare Pages. See `tools/stage-site.mjs:96` for the full nuance.
+1. **Static fixtures** — `…/fixtures/v1/bundles/<persona>/<lfi>/seed-<n>/<endpoint>.json`. Built by `stage-site.mjs`. `_site/_headers` declares `Access-Control-Allow-Origin: *` and `Cache-Control: public, max-age=600` on `/fixtures/v1/*`. Note: GitHub Pages (the current deploy target) ignores `_headers` directives, but it serves `Access-Control-Allow-Origin: *` by default, so EXP-28 still holds. The cache directives are no-ops on GH Pages — they take effect only on Netlify / Cloudflare Pages. See the `_headers` comment block in `tools/stage-site.mjs` for the full nuance.
 2. **Local HTTP mock** for curated/custom scenarios and controlled failures — `npm run mock`; static fixture query parameters do not paginate.
 3. **Embed iframe** (chrome-less) — `src/embed.html` + `src/embed.js`, EXP-27.
 4. **npm / PyPI package** — `packages/sandbox-fixtures{,-py}/`, EXP-20.
@@ -81,7 +81,7 @@ These come from the PRD's NG (non-goals) and EXP requirements. Violating any of 
 4. **Deterministic generation** (EXP-05). `(persona, lfi_profile, seed)` always yields the exact same bundle. Replay requires the full versioned scenario; current static URLs can change across releases. CI replay test runs every build.
 5. **Mandatory fields are never redacted by LFI profile** (EXP-04 / §8.3). Redaction filter only touches optional/conditional fields. If the Sparse profile ever drops a mandatory field, the bundle is spec-invalid — bug.
 6. **Every generated payload validates against the v2.1 OpenAPI schema** (EXP-10 acceptance). Snapshot test runs across the full persona × LFI × endpoint matrix.
-7. **Standards baseline is v2.1 only** (D-01). No v2.0↔v2.1 toggle, no delta view (D-09). Single pinned SHA.
+7. **Standards baseline is v2.1 only** (D-01). No v2.0↔v2.1 toggle, no delta view (D-09). Single pinned SHA. The one exception is the v2.2-rc2 preview corpus (D-01 amendment, 28 Nov 2026): `spec/preview/v2.2-rc2/` + `src/core/preview.js` + `tools/build-preview-corpus.mjs` publish banking and insurance fixtures at `/fixtures/preview/v2.2-rc2/` beside, never instead of, the v2.1 corpus. Preview re-shaping is spec-driven from `dist/SPEC.preview.v2.2-rc2{,.insurance}.json`; facts rc2 newly requires come from `src/generator/insurance/preview-v22.js`; the rc2 insurance quote normalization is hash-keyed in `tools/schema-validator.mjs`. v2.1 stays the default everywhere.
 8. **No separate contributor branding** (NG6). The artefact takes OF-OS Commons visual identity. No logos, no upsells, no contributor chrome.
 9. **Watermark every export** (§6.5, EXP-19). Every CSV/JSON/tarball carries `SYNTHETIC — Open Finance Data Sandbox · OpenFinance-OS Commons · persona:{id} lfi:{profile} seed:{seed} retrieved:{timestamp}`.
 
@@ -103,7 +103,7 @@ The PRD assigns every requirement an `EXP-NN` ID (PRD §4). When discussing or i
 - **Phase 0 (spike)** — done.
 - **Phase 1 (v1)** — done. 12 banking personas × all 12 v2.1 Account Information endpoints × 3 LFI profiles. Endpoints listed in PRD Appendix C.
 - **Phase 1.5** — landed: Compare-LFIs mode, Underwriting Scenario panel, custom-persona builder, Service-Worker fixture mock, fixture package `@openfinance-os/sandbox-fixtures` (npm) and `openfinance-os-sandbox-fixtures` (PyPI mirror) — MIT code, CC0 data.
-- **Phase 2.0** — done. Insurance domain motor-MVP (4 endpoints, 3 motor personas; see `PHASE2_INSURANCE_PLAN.md`). Phase 2.x SME expansion (D-14): real-UAE counterparty-bank pool, 6 new SME personas (F&B multi-outlet, e-commerce marketplace, free-zone SaaS, construction sub-contractor, healthcare clinic, RAK Emirati trading) each carrying a `multi_lfi_footprint`; mod-97-valid IBANs; full Phase D role-bundle generation (primary + secondary + tertiary URLs under `bundles/<persona>/{secondary,tertiary}/<lfi>/seed-<n>/`); cross-LFI mirror-ledger transactions; footprint-aware SO routing; MCP server (`packages/sandbox-mcp/`) deployed to Fly.
+- **Phase 2.0** — done. Insurance domain motor-MVP (4 endpoints, 3 motor personas; see `archive/PHASE2_INSURANCE_PLAN.md`). Phase 2.x SME expansion (D-14): real-UAE counterparty-bank pool, 6 new SME personas (F&B multi-outlet, e-commerce marketplace, free-zone SaaS, construction sub-contractor, healthcare clinic, RAK Emirati trading) each carrying a `multi_lfi_footprint`; mod-97-valid IBANs; full Phase D role-bundle generation (primary + secondary + tertiary URLs under `bundles/<persona>/{secondary,tertiary}/<lfi>/seed-<n>/`); cross-LFI mirror-ledger transactions; footprint-aware SO routing; MCP server (`packages/sandbox-mcp/`) deployed to Fly.
 - **Phase 2.1** — done. Insurance flipped from `preview` → `ga`; full read-only coverage of all 7 lines (motor + home + health + life + travel + renters + employment) plus Insurance Consents = 30 endpoints. Six new insurance personas: `home-mortgage-villa`, `health-family-comprehensive`, `life-mortgage-protection`, `travel-annual-multitrip-expat`, `renters-apartment-tenant`, `employment-iloe-private`. Library at 27 at the time of release (18 banking + 9 insurance). Per-line generator modules under `src/generator/insurance/<line>.js` with a registry-driven dispatcher.
 - **Phase 2.2** — landed. N-slot `multi_lfi_footprint.slots[]` (replaces the fixed primary/secondary/tertiary triad; back-compat adapter `normalizeFootprint()` walks both shapes). Multi-product per LFI via `accounts[].at_slot` tagging; role bundles emit all matching products with the slot's bank override and per-product mod-97 IBAN derivation. Multi-domain personas via `domains: [banking, insurance]` — `buildMultiDomainBundle` runs both pipelines on the same `(persona, lfi, seed)`, merges results, and `envelopesFromBundle` emits both endpoint families at the same persona path. `multi_insurer_footprint.slots[]` mirrors the banking pattern for insurance carriers; new `synthetic-identity-pool/counterparty-insurers/uae-real.yaml` pool + `lint-no-institution-leak` extension cover real insurer names. New flagship persona `retail-multi-banker` exercises all of the above (4 banking LFIs × multiple products + 3 insurance carriers). After the v1.5-trio restoration (`domestic-worker`, `pep-flagged`, `returning-expat`) and the multi-domain upgrade of seven previously banking-only personas (`emirati-takaful-multi`, `gcc-commuter-multi`, `healthcare-multi`, `hnw-intl-multi`, `recent-expat-multi`, `retired-multi`, `tech-pro-multi`) the library is at **38 total** — 21 banking-only + 9 insurance-only + 8 multi-domain. The banking tab in the gallery surfaces 29 personas (21 + 8 multi-domain) and the insurance tab surfaces 17 (9 + 8 multi-domain); `loadPersonasByDomain` honours both the legacy singular `domain:` field and the plural `domains: [...]` array so multi-domain personas appear under both filters.
 - **Phase 2.3** — done. ATM Locator domain GA: `spec/uae-atm-openapi.yaml` + `lfi-bands.atm.yaml`, generator under `src/generator/atm/`, the `atm-directory` infrastructure persona, and ATM picker UI (`src/ui/atm.js`). Also in this window: the `/connect` consumer consent-journey walkthrough (Plaid + ChatGPT shape) with opt-in OAuth simulation in the MCP server, `examples/accounting-multi-bank-demo/`, and Arabic / RTL i18n (D-10) — chrome translation, `name_ar` / `narrative_ar` across all personas, Arabic-Indic numeral toggle, lazy `dist/data.i18n.json` off the critical path.
@@ -113,11 +113,7 @@ The PRD assigns every requirement an `EXP-NN` ID (PRD §4). When discussing or i
 
 - The author/maintainer (Michael Hartmann) is also the OF-OS Commons maintainer — domain context is deep; concise technical responses preferred.
 - Use the `open-finance-uae` skill for any UAE Open Finance regulatory / Standards / Al Tareq / Nebras / CBUAE questions — it's the authoritative source over training data.
-- The PRD has a Decisions log (§13). Decisions D-01…D-10 are settled. If a discussion seems to re-open one, surface that explicitly.
-
-## Filesystem note
-
-On the maintainer's local checkout the repo directory has a **trailing space**: `open-finance-data-sandbox ` — quote the path when shelling out (e.g. `ls "/Users/michartmann/Documents/GitHub/open-finance-data-sandbox /"`). In sandbox/CI environments the repo is checked out cleanly (e.g. `/home/user/data-sandbox`) with no trailing space.
+- The PRD has a Decisions log (§13). Every decision recorded there is settled. If a discussion seems to re-open one, surface that explicitly.
 
 ## Approved October 2026 correctness contract
 

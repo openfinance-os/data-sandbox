@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { discoveryFiles } from './site-discovery.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -201,15 +202,34 @@ if (fs.existsSync(path.join(fixtureSrc, 'manifest.json'))) {
   );
 }
 
-// Top-level redirect into the app entry so the bare URL works.
-const indexHtml = `<!doctype html>
-<html><head><meta charset="utf-8"/>
-<title>Open Finance Data Sandbox</title>
-<meta http-equiv="refresh" content="0; url=src/index.html"/>
-<link rel="canonical" href="src/index.html"/>
-</head><body><p>Redirecting to <a href="src/index.html">the sandbox</a>…</p></body></html>
-`;
-fs.writeFileSync(path.join(out, 'index.html'), indexHtml);
+// Release-candidate preview corpora (PRD D-01 amendment, 28 November 2026),
+// built by tools/build-preview-corpus.mjs. Published beside, never instead
+// of, the stable /fixtures/v1/ corpus.
+const previewSrc = path.join(fixtureSrc, 'preview');
+if (fs.existsSync(previewSrc)) {
+  for (const baseline of fs.readdirSync(previewSrc)) {
+    const dst = path.join(out, 'fixtures/preview', baseline);
+    cprf(path.join(previewSrc, baseline), dst);
+    // Banking keeps the historical spec.json name; other domains are suffixed.
+    for (const [from, to] of [
+      [`dist/SPEC.preview.${baseline}.json`, 'spec.json'],
+      [`dist/SPEC.preview.${baseline}.insurance.json`, 'spec.insurance.json'],
+    ]) {
+      const specJson = path.join(repoRoot, from);
+      if (fs.existsSync(specJson)) fs.copyFileSync(specJson, path.join(dst, to));
+    }
+  }
+} else {
+  console.warn(
+    '[stage-site] preview corpus not built — /fixtures/preview/ will be missing. Run `node tools/build-preview-corpus.mjs` first.',
+  );
+}
+
+// Keep documentation discoverable without indexing the explorer.
+const guideHtml = fs.readFileSync(path.join(out, 'src/integrate.html'), 'utf8');
+for (const [filename, contents] of Object.entries(discoveryFiles(guideHtml))) {
+  fs.writeFileSync(path.join(out, filename), contents);
+}
 
 // .nojekyll so GitHub Pages skips Jekyll. Harmless on Cloudflare/Netlify.
 fs.writeFileSync(path.join(out, '.nojekyll'), '');
@@ -242,6 +262,11 @@ const headers = `/dist/*
   Cache-Control: public, max-age=60, must-revalidate
 
 /fixtures/v1/*
+  Cache-Control: public, max-age=600, must-revalidate
+  Access-Control-Allow-Origin: *
+  Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+
+/fixtures/preview/*
   Cache-Control: public, max-age=600, must-revalidate
   Access-Control-Allow-Origin: *
   Access-Control-Allow-Methods: GET, HEAD, OPTIONS

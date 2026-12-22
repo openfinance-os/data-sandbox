@@ -10,7 +10,7 @@
 // dismissable affordance equivalent) must NOT write to localStorage —
 // the previous .banner localStorage carve-out is removed.
 
-import { test, expect, loadPersona } from './_fixtures.mjs';
+import { test, expect, loadPersona, openPhonePersonas } from './_fixtures.mjs';
 
 test.describe('top chrome compression (PR-10)', () => {
   test('topbar carries the active persona slot, no standalone hero', async ({ page }) => {
@@ -29,6 +29,7 @@ test.describe('top chrome compression (PR-10)', () => {
     await expect(page.locator('#topbar-persona-name')).toContainText('Sara');
     // PR-11 — the dropdown is gone; persona switching is driven solely by
     // clicking a card in the left-pane persona library.
+    await openPhonePersonas(page);
     await page.locator('.persona-card[data-persona-id="hnw_multicurrency"]').click();
     await expect(page.locator('#topbar-persona-name')).toContainText('Layla');
   });
