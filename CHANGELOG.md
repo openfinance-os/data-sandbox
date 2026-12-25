@@ -5,6 +5,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follo
 
 ## [Unreleased]
 
+### Fixed — `hono` advisory in the MCP server's dependencies
+
+- `hono`, which the MCP SDK brings in, moves from 4.13.18 to 4.13.28. Versions
+  below 4.13.26 have a low-severity advisory in the AWS Lambda adapters
+  (GHSA-fchq-xxfc-3c5m), which failed the dependency audit on every pull request.
+
 ### Fixed — hosted MCP sessions survive a second machine
 
 - The hosted MCP server runs on two Fly machines with sessions held in memory,
