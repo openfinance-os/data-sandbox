@@ -113,6 +113,7 @@ The PRD assigns every requirement an `EXP-NN` ID (PRD §4). When discussing or i
 
 - The author/maintainer (Michael Hartmann) is also the OF-OS Commons maintainer — domain context is deep; concise technical responses preferred.
 - Use the `open-finance-uae` skill for any UAE Open Finance regulatory / Standards / Al Tareq / Nebras / CBUAE questions — it's the authoritative source over training data.
+- **Every screen uses the `unslop-ui` skill.** Load it before designing or changing anything a person sees (a screen, page, form, list, dialog, dashboard or mock), and run its critique pass on screenshots before calling the work done. The OF-OS Commons visual identity wins where they differ. If the skill isn't available in the session, say so and check by hand: cut what the job doesn't need, badge only exceptions, invent no figure or status, give each view one main action, and look at the loading, empty, error and long-text states at desktop and phone width.
 - The PRD has a Decisions log (§13). Every decision recorded there is settled. If a discussion seems to re-open one, surface that explicitly.
 
 ## Approved October 2026 correctness contract
