@@ -142,6 +142,7 @@
     max-height: 60svh;
   }
   .three-pane {
+    align-content: start;
     grid-template-columns: minmax(0, 1fr);
   }
   .navigator {

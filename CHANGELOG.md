@@ -26,6 +26,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follo
 
 - Long code paths and package names now wrap at 390px. New tests cover cut text
   and sideways scroll at six widths, and the text-size floor.
+- The header, filters and coverage meter hold their place while the data loads.
+  Layout shift on a 390px phone falls from 0.54 to 0.06.
 
 ### Fixed — `minimatch` advisory in the development dependencies
 

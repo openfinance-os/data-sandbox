@@ -348,10 +348,34 @@ input:focus,
     flex: 1 1 100%;
   }
 }
+/* Room for the persona, the filters and the coverage meter before the data
+   arrives, so nothing below them jumps. */
+.topbar-persona {
+  min-block-size: 48px;
+}
+@media (max-width: 1099px) {
+  .topbar-persona {
+    min-block-size: 36px;
+  }
+}
 @media (max-width: 760px) {
   .topbar-persona {
     min-block-size: 52px;
   }
+}
+@media (max-width: 380px) {
+  .topbar-persona {
+    min-block-size: 63px;
+  }
+  #phone-persona-toggle {
+    min-block-size: 59px;
+  }
+}
+body:has(.topbar-persona.is-empty) .coverage-bands {
+  min-inline-size: 132px;
+}
+body:has(.topbar-persona.is-empty) .coverage-pct {
+  min-inline-size: 36px;
 }
 
 .topbar {
@@ -1019,7 +1043,7 @@ input:focus,
   align-items: center;
   /* Settled height once the band dots render; reserving it stops the tree and
      payload below from shifting down when coverage fills in. */
-  min-height: 29px;
+  min-height: 34px;
   gap: 10px;
   font-size: 12px;
   color: var(--text);
@@ -1285,10 +1309,15 @@ input:focus,
    desktop pane width and phone widths) so the persona list below them does
    not jump when the chips arrive — this was the explorer's main layout shift. */
 .segment-rail:empty {
-  min-height: 36px;
+  min-height: 39px;
 }
 .jtbd-rail:empty {
-  min-height: 63px;
+  min-height: 69px;
+}
+@media (min-width: 761px) and (max-width: 1279px) {
+  .jtbd-rail:empty {
+    min-height: 99px;
+  }
 }
 .jtbd-rail .jtbd-chip,
 .segment-rail .jtbd-chip {
