@@ -27,6 +27,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follo
 - Long code paths and package names now wrap at 390px. New tests cover cut text
   and sideways scroll at six widths, and the text-size floor.
 
+### Fixed — `minimatch` advisory in the development dependencies
+
+- `minimatch` moves from 11.0.12 to 11.0.31. Versions up to 11.0.24 have a
+  moderate advisory (GHSA-p9q2-3w37-w9wr), which failed the dependency audit on
+  every pull request.
+
 ### Fixed — `hono` advisory in the MCP server's dependencies
 
 - `hono`, which the MCP SDK brings in, moves from 4.13.18 to 4.13.28. Versions
