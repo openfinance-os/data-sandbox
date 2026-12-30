@@ -27,4 +27,17 @@ test.describe('no layout shift on first load', () => {
       expect(await page.evaluate(() => window.__shift)).toBeLessThan(0.1);
     });
   }
+
+  test('the placeholder in the header is the persona a first visit opens on', async ({ page }) => {
+    const read = (html) =>
+      /id="topbar-persona-(name|tagline)"[^>]*>([^<]*)</g[Symbol.matchAll](html);
+    const html = await (await page.request.get('/src/index.html')).text();
+    await page.goto('/src/index.html');
+    await expect(page.locator('#tour-overlay')).toBeVisible();
+    const placeholders = [...read(html)];
+    expect(placeholders).toHaveLength(2);
+    for (const [, part, text] of placeholders) {
+      await expect(page.locator(`#topbar-persona-${part}`)).toHaveText(text);
+    }
+  });
 });
