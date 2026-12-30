@@ -11,7 +11,8 @@ test.describe('no cut text, no sideways scroll', () => {
     test(`at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       for (const url of PAGES) {
-        await page.goto(url);
+        // Leaving mid-request makes WebKit log an error, so let each page finish.
+        await page.goto(url, { waitUntil: 'networkidle' });
         if (url.includes('index.html')) {
           await expect(page.locator('#payload-body')).not.toBeEmpty();
         }
