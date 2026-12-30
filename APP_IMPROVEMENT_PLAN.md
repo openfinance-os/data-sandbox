@@ -182,7 +182,7 @@ Add the missing guard: a test that every `data-i18n` key in HTML exists in `STRI
 
 **F-01 · PRD v0.12 reconciliation.** Add Phase 2.2/2.3 rows to §11; fix persona counts (27 → 38+1) and D-13's counts (15 personas → 38, 20 tools → 27+, plug-point 4 → 5); amend D-10 (shipped); resolve the D-08 self-contradiction; extend Appendix F with the insurance/multi-domain/ATM stress vocabulary (it's now provably incomplete relative to what `lint-stress-coverage-uniqueness` accepts); update Appendix E.
 
-**F-02 · Close the two already-decided code items.** `src/url.js:24` slug → `/commons/data-sandbox` (D-12 names this exact line) and remove `noindex` from `src/index.html:6` when the Commons publication checklist (PRD §11) is executed — or record a decision explicitly deferring it.
+**F-02 · Close the two already-decided code items.** `src/url.js:24` slug → `/commons/data-sandbox` (D-12 names this exact line) and remove `noindex` from `src/index.html` (done: decided 30 December 2026).
 
 **F-03 · Mark superseded plans.** Banner `archive/IMPLEMENTATION_PLAN.md` (pre-Phase-0 draft with 8 "open" decisions all long-resolved) and `archive/PHASE2_INSURANCE_PLAN.md` (describes an unadopted layout; calls Open Wealth "Phase 2.2"; asserts a spec-watch workflow that doesn't exist) as SUPERSEDED, as was done for the deployment doc. Point CLAUDE.md at this plan instead; fix CLAUDE.md's stale claims (PRD "v0.9" → v0.11; "D-01…D-10 settled" → D-14; "dist/ gitignored" → committed-and-verified). Add a status table to `ENRICHMENT_REALISM_PLAN.md` (R1–R5.1 shipped; R4 keyed by slug, not MerchantId — amend the design record; R5.2–R6 open).
 

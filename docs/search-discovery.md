@@ -1,22 +1,27 @@
 # Search discovery and the staged site
 
-The existing public integration guide at
-https://data-sandbox.openfinance-os.org/src/integrate.html is the sole sitemap
-entry. Its canonical is absolute and matches that URL. The `/integrate.html`
-compatibility redirect repairs the Commons introduction's link without
-duplicating the guide or breaking its relative assets.
+Search engines may list two pages, and the sitemap names exactly those two:
 
-The staging pipeline writes `sitemap.xml` and the two HTML redirects. The sitemap
-does not enumerate fixtures, personas, scenarios, query parameters, simulation
-routes, examples or the intentionally noindex explorer and labs. Staging fails
-if the guide acquires an explicit noindex directive; do not override that policy.
+- the explorer, https://data-sandbox.openfinance-os.org/src/index.html
+- the integration guide, https://data-sandbox.openfinance-os.org/src/integrate.html
 
-The explorer remains **noindex**, as does its root redirect. Existing `/src/`
-paths are unchanged. No robots.txt, WAF, authentication, Cloudflare bot setting,
-release gate or analytics setting is changed. The public product introduction
-remains https://openfinance-os.org/commons/data-sandbox/.
+Listing the explorer was decided on 30 December 2026. Before that it was
+`noindex`. Each page has an absolute canonical that matches its sitemap address,
+so shared scenario links (`?persona=…&lfi=…&seed=…`) and the GitHub mirror point
+search engines to one address.
 
-Redirect navigation stays relative for local/subpath staging; canonical URLs always name production. The redirects are HTML refreshes, not HTTP 301 responses. Sitemap availability
-and canonical metadata do not prove indexing, citation, release readiness or
-successful crawling. After an independently authorized deployment, verify 200
-XML at `/sitemap.xml`, the guide and redirect targets, and preserved noindex.
+The staging pipeline (`tools/site-discovery.mjs`) writes `robots.txt`,
+`sitemap.xml` and the HTML redirects for `/`, `/integrate.html` and
+`/embed.html`. The sitemap does not enumerate fixtures, personas, scenarios,
+query parameters, simulation routes or examples. The embed and the guided labs
+remain **noindex**. Staging fails if either listed page acquires a noindex
+directive; change the sitemap contract instead of overriding that check.
+
+Copies on `*.pages.dev` send `X-Robots-Tag: noindex` from `_headers`, which only
+Cloudflare Pages reads. The production hostname is not matched by those rules.
+
+Redirect navigation stays relative for local/subpath staging; canonical URLs
+always name production. The redirects are HTML refreshes, not HTTP 301
+responses. A sitemap and canonical do not prove indexing or citation. After a
+deployment, verify 200 at `/robots.txt` and `/sitemap.xml`, the listed pages and
+redirect targets, and noindex on the embed and labs.
