@@ -125,7 +125,7 @@ export function mountPersonaBuilder({ pools, currentRecipe, onApply, exportConte
   function render() {
     body.replaceChildren();
 
-    body.appendChild(el('h3', { class: 'builder-section', text: '1. Segment' }));
+    body.appendChild(el('h3', { class: 'builder-section', text: 'Customer type' }));
     body.appendChild(
       row(
         'Segment',
@@ -137,7 +137,7 @@ export function mountPersonaBuilder({ pools, currentRecipe, onApply, exportConte
       ),
     );
 
-    body.appendChild(el('h3', { class: 'builder-section', text: '2. Identity' }));
+    body.appendChild(el('h3', { class: 'builder-section', text: 'Identity' }));
     const namePoolOptions = poolOptionsFromIndex(pools.namesByPoolId);
     body.appendChild(
       row(
@@ -165,7 +165,7 @@ export function mountPersonaBuilder({ pools, currentRecipe, onApply, exportConte
 
     if (recipe.segment !== 'Retail') {
       const orgPoolOptions = poolOptionsFromIndex(pools.organisationsByPoolId);
-      body.appendChild(el('h3', { class: 'builder-section', text: '3. Organisation' }));
+      body.appendChild(el('h3', { class: 'builder-section', text: 'Organisation' }));
       body.appendChild(
         row(
           'Legal-name pool',
@@ -206,7 +206,7 @@ export function mountPersonaBuilder({ pools, currentRecipe, onApply, exportConte
     body.appendChild(
       el('h3', {
         class: 'builder-section',
-        text: `${recipe.segment !== 'Retail' ? '4' : '3'}. Financial profile`,
+        text: 'Financial profile',
       }),
     );
 

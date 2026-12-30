@@ -21,19 +21,17 @@ test.describe('tour auto-launch (PR #2)', () => {
     await expect(page.locator('#tour-overlay .tour-step-num')).toContainText('Step 1 of 5');
   });
 
-  test('clicking Skip demotes the Tour button to the ⓘ icon', async ({ page }) => {
+  test('clicking Skip keeps the word Tour and offers a replay', async ({ page }) => {
     await page.goto('/src/index.html');
     await expect(page.locator('#tour-overlay')).toBeVisible({ timeout: 5000 });
     await page.locator('#tour-overlay .tour-skip').click();
     await expect(page.locator('#tour-overlay')).toHaveCount(0);
     const btn = page.locator('#tour-btn');
-    await expect(btn).toHaveClass(/topbar-btn-icon/);
-    await expect(btn).toHaveText('ⓘ');
-    // aria-label still describes the action for screen readers.
-    await expect(btn).toHaveAttribute('aria-label', /tour/i);
+    await expect(btn).toHaveText('Tour');
+    await expect(btn).toHaveAttribute('aria-label', /tour.*replay/i);
   });
 
-  test('completing all 5 steps demotes the Tour button', async ({ page }) => {
+  test('completing all 5 steps offers a replay', async ({ page }) => {
     await page.goto('/src/index.html');
     await expect(page.locator('#tour-overlay')).toBeVisible({ timeout: 5000 });
     for (let i = 0; i < 4; i++) {
@@ -42,7 +40,7 @@ test.describe('tour auto-launch (PR #2)', () => {
     await expect(page.locator('#tour-overlay .tour-primary')).toHaveText('Finish');
     await page.locator('#tour-overlay .tour-primary').click();
     await expect(page.locator('#tour-overlay')).toHaveCount(0);
-    await expect(page.locator('#tour-btn')).toHaveClass(/topbar-btn-icon/);
+    await expect(page.locator('#tour-btn')).toHaveAttribute('aria-label', /replay/i);
   });
 
   test('cold landing shows Sara at her own published seed', async ({ page }) => {
@@ -65,14 +63,14 @@ test.describe('tour auto-launch (PR #2)', () => {
     await expect(page).toHaveURL(/persona=gig_variable_income/);
   });
 
-  test('URL with query params skips auto-launch and demotes by default', async ({ page }) => {
+  test('URL with query params skips auto-launch and offers a replay', async ({ page }) => {
     await page.goto('/src/index.html?persona=salaried_expat_mid&lfi=median&seed=4729');
     await page.waitForFunction(() => document.getElementById('coverage-pct')?.textContent !== '—');
     // No overlay — returning visitor flow.
     await expect(page.locator('#tour-overlay')).toHaveCount(0);
-    // Button starts demoted.
-    await expect(page.locator('#tour-btn')).toHaveClass(/topbar-btn-icon/);
-    // Demoted button is still clickable — replays the tour on demand.
+    // The button already offers a replay.
+    await expect(page.locator('#tour-btn')).toHaveAttribute('aria-label', /replay/i);
+    // It replays the tour on demand.
     await page.locator('#tour-btn').click();
     await expect(page.locator('#tour-overlay')).toBeVisible();
   });

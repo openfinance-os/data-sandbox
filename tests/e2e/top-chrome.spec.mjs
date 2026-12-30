@@ -152,15 +152,15 @@ test.describe('top chrome compression (PR-10)', () => {
     expect(scrollY).toBe(0);
   });
 
-  test('attribution wordmark is in the topbar, not duplicated as a 2-line block', async ({
+  test('attribution is in the site bar and footer, not repeated in the topbar', async ({
     page,
   }) => {
     await loadPersona(page);
-    // The wordmark lives inside the topbar as a single inline span.
-    const attr = page.locator('.topbar-attribution');
-    await expect(attr).toContainText('Open Finance Data Sandbox');
-    await expect(attr).toContainText('OF-OS Commons');
-    // No standalone .brand block anywhere.
+    await expect(page.locator('.site-bar')).toContainText('Data Sandbox');
+    const footer = page.locator('footer.footer');
+    await expect(footer).toContainText('Open Finance Data Sandbox');
+    await expect(footer).toContainText('OpenFinance-OS Commons');
+    await expect(page.locator('.topbar-attribution')).toHaveCount(0);
     await expect(page.locator('.brand')).toHaveCount(0);
   });
 });

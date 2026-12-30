@@ -208,7 +208,6 @@
     const meta = el('div', { class: 'topbar-persona-meta' });
     const line = el('div', { class: 'topbar-persona-line' });
     line.appendChild(el('span', { class: 'topbar-persona-name', text: persona.name ?? id }));
-    line.appendChild(el('span', { class: 'topbar-attribution', text: 'Open Finance Data Sandbox · OF-OS Commons' }));
     meta.appendChild(line);
     meta.appendChild(el('span', { class: 'topbar-persona-tagline', text: deriveTagline(persona) }));
     slot.appendChild(meta);

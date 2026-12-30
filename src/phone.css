@@ -44,7 +44,7 @@
   }
   body.phone-settings-open .control-seed,
   body.phone-settings-open .control-lang {
-    display: flex;
+    display: grid;
   }
   .control-seed input,
   .seed-reset {
@@ -74,6 +74,9 @@
   }
   .controls-runstate {
     gap: 6px;
+  }
+  .controls-runstate #find-btn {
+    margin-inline-start: 0;
   }
   .domain-chip {
     flex: 1 1 100%;
@@ -105,20 +108,16 @@
   }
   .phone-disclosure-label {
     flex: 0 0 auto;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
     color: var(--text-muted);
   }
   .phone-disclosure-value {
     flex: 1 1 auto;
     min-width: 0;
+    overflow-wrap: anywhere;
     font-size: 14px;
     font-weight: 600;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
   .phone-disclosure-action {
     flex: 0 0 auto;
@@ -143,6 +142,7 @@
     max-height: 60svh;
   }
   .three-pane {
+    align-content: start;
     grid-template-columns: minmax(0, 1fr);
   }
   .navigator {

@@ -1047,10 +1047,7 @@ function renderInstitutions() {
         },
       },
       [
-        el('div', { className: 'ihead' }, [
-          el('span', { className: 'iname' }, prof.name),
-          el('span', { className: `ibadge ${prof.key}` }, prof.key),
-        ]),
+        el('div', { className: 'iname' }, prof.name),
         el('div', { className: 'ibody' }, prof.body),
         el('div', { className: 'iendpoints' }, '12 v2.1 endpoints'),
       ],
@@ -1087,8 +1084,8 @@ function renderInstitutions() {
     'h4',
     {},
     hasInsuranceFixtures(persona)
-      ? 'Insurance Data Sharing — applicable lines'
-      : 'Insurance Data Sharing — applicable lines (no fixtures for this persona)',
+      ? 'Insurance Data Sharing — applicable lines, read-only'
+      : 'Insurance Data Sharing — applicable lines, read-only (no fixtures for this persona)',
   );
   body.appendChild(insHeader);
   const insGrid = el('div', { className: 'inst-grid' });
@@ -1125,7 +1122,7 @@ function renderInstitutions() {
       [
         el('div', { className: 'ihead' }, [
           el('span', { className: 'iname' }, meta.name),
-          el('span', { className: 'ibadge' }, isPersonaLine ? 'persona line' : 'read-only'),
+          isPersonaLine ? el('span', { className: 'ibadge' }, 'persona line') : null,
         ]),
         el('div', { className: 'ibody' }, meta.body),
         el('div', { className: 'iendpoints' }, `/${lineKey}-insurance-policies/* · /quotes/*`),
@@ -1568,7 +1565,7 @@ function renderConnected() {
         {
           className: 'summary-line',
           style:
-            'margin-top:6px;color:var(--text-muted);font-family:ui-monospace,Menlo,monospace;font-size:11.5px;',
+            'margin-top:6px;color:var(--text-muted);font-family:ui-monospace,Menlo,monospace;font-size:12px;',
         },
         `access_token: ${fakeToken}`,
       ),
@@ -1600,7 +1597,7 @@ function renderConnected() {
   // canonical J1 demo surface; the local-install instructions are the
   // fallback for users behind a corporate firewall.
   const forReal = el('div', { className: 'for-real-card' }, [
-    el('div', { className: 'label' }, '✦ Or do this for real in Claude'),
+    el('div', { className: 'label' }, 'Or do this for real in Claude'),
     el('h4', {}, 'Add the sandbox as a Claude.ai custom connector'),
     el('ol', {}, [
       el('li', {}, [
@@ -1976,7 +1973,7 @@ function renderChatTranscript(persona, exchanges) {
     role: 'group',
     'aria-label': 'Chat transcript',
   });
-  wrap.appendChild(el('div', { className: 'chat-title' }, '💬 Back in the chat with Claude'));
+  wrap.appendChild(el('div', { className: 'chat-title' }, 'Back in the chat with Claude'));
   for (const { q, a } of exchanges) {
     wrap.appendChild(
       el('div', { className: 'chat-msg user' }, [
@@ -2366,10 +2363,7 @@ function renderJ2LFIs() {
         },
       },
       [
-        el('div', { className: 'ihead' }, [
-          el('span', { className: 'iname' }, prof.name),
-          el('span', { className: `ibadge ${prof.key}` }, prof.key),
-        ]),
+        el('div', { className: 'iname' }, prof.name),
         el('div', { className: 'ibody' }, prof.body),
         el('div', { className: 'iendpoints' }, '12 v2.1 endpoints · OFTF mTLS · FAPI 2.0'),
       ],

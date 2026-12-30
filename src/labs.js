@@ -102,6 +102,7 @@ for (const lab of labs) {
   profileLabel.append(profile);
   const run = document.createElement('button');
   run.type = 'button';
+  run.className = 'primary';
   run.textContent = 'Run in browser';
   const explore = document.createElement('a');
   explore.href = `index.html?persona=${lab.persona}&corpus=${corpusVersion}`;

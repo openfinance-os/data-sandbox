@@ -57,13 +57,29 @@ export function humaniseDate(iso) {
   return DATE_FORMATTER.format(d);
 }
 
+const ARCHETYPE_WORDS = {
+  sme: 'SME',
+  gcc: 'GCC',
+  hnw: 'HNW',
+  iloe: 'ILOE',
+  dbr: 'DBR',
+  pep: 'PEP',
+  eddu: 'EDDU',
+  fnb: 'F&B',
+  saas: 'SaaS',
+  ecommerce: 'E-commerce',
+  categoryb: 'Category B',
+};
+
 /**
  * Convert a snake_case archetype slug to a human label
  * ("salaried_expat_mid" → "Salaried Expat Mid").
  */
 export function humanArchetype(s) {
   if (!s) return '';
-  return s.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  return s
+    .replace(/_/g, ' ')
+    .replace(/\b\w+/g, (w) => ARCHETYPE_WORDS[w] ?? w[0].toUpperCase() + w.slice(1));
 }
 
 /**

@@ -5,6 +5,36 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follo
 
 ## [Unreleased]
 
+### Changed — quieter explorer, labs and connect pages
+
+- The loaded persona's name and description show in full in the header at every
+  width. They were cut on desktop and phone.
+- Endpoints under an account read `/balances`, `/transactions` and so on, one
+  line each, with the full path on hover and for screen readers.
+- Nested records put each value beside its field name, or under it where the
+  pane is narrow. An invalid grid rule had stacked every field.
+- The ATM list leads with the place and shows the whole ATM ID. Only an ATM
+  that is out of service carries a badge, and a missing status says so.
+- The library scrolls to the loaded persona. Persona types spell acronyms
+  properly (SME, GCC, HNW, ILOE, F&B).
+- No text is smaller than 12px. Capital labels, coloured side bars, the connect
+  page's gradient box and emoji icons are gone.
+- The Tour button keeps its name after the tour instead of turning into a
+  second ⓘ.
+
+### Fixed — integrate page scrolled sideways on phones
+
+- Long code paths and package names now wrap at 390px. New tests cover cut text
+  and sideways scroll at six widths, and the text-size floor.
+- The header, filters and coverage meter hold their place while the data loads.
+  Layout shift on a 390px phone falls from 0.54 to 0.06.
+
+### Fixed — `minimatch` advisory in the development dependencies
+
+- `minimatch` moves from 11.0.12 to 11.0.31. Versions up to 11.0.24 have a
+  moderate advisory (GHSA-p9q2-3w37-w9wr), which failed the dependency audit on
+  every pull request.
+
 ### Fixed — `hono` advisory in the MCP server's dependencies
 
 - `hono`, which the MCP SDK brings in, moves from 4.13.18 to 4.13.28. Versions

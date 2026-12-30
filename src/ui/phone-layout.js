@@ -16,12 +16,14 @@ export const PHONE_STRINGS = {
   en: {
     'phone.settings': 'Seed and language',
     'phone.customer': 'Customer',
+    'phone.atm': 'ATM',
     'phone.endpoint': 'Endpoint',
     'phone.change': 'Change',
   },
   ar: {
     'phone.settings': 'البذرة واللغة',
     'phone.customer': 'العميل',
+    'phone.atm': 'الصراف الآلي',
     'phone.endpoint': 'نقطة النهاية',
     'phone.change': 'تغيير',
   },
@@ -35,6 +37,15 @@ function translate(doc) {
   }
 }
 
+// The ATM directory has no customer: the first disclosure picks an ATM instead.
+export function setPhoneAtm(name, doc = document) {
+  const label = doc.querySelector('#phone-persona-toggle .phone-disclosure-label');
+  if (label) label.dataset.phoneI18n = name === null ? 'phone.customer' : 'phone.atm';
+  const current = doc.getElementById('phone-persona-current');
+  if (current && name !== null) current.textContent = name;
+  translate(doc);
+}
+
 function setOpen(root, cls, toggle, open) {
   root.classList.toggle(cls, open);
   toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -43,7 +54,13 @@ function setOpen(root, cls, toggle, open) {
 function mirrorText(source, target, fallback = '') {
   if (!source || !target) return;
   const sync = () => {
-    target.textContent = source.textContent.trim() || fallback;
+    // Endpoint paths wrap after a slash, never inside a word.
+    const parts = (source.textContent.trim() || fallback).split(/(?<=.)(?=\/)/);
+    target.replaceChildren(
+      ...parts.flatMap((part, i) =>
+        i ? [target.ownerDocument.createElement('wbr'), part] : [part],
+      ),
+    );
   };
   sync();
   new MutationObserver(sync).observe(source, {
@@ -87,7 +104,7 @@ export function initPhoneLayout(doc = document, win = window) {
     );
   });
   personaList?.addEventListener('click', (ev) => {
-    const card = ev.target.closest?.('.persona-card');
+    const card = ev.target.closest?.('.persona-card, .atm-row');
     // "More about this persona" is a <details> inside the card; opening it
     // must not close the list.
     if (!card || ev.target.closest('details')) return;

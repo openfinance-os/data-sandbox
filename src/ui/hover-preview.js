@@ -48,7 +48,7 @@ export function createHoverPreview(deps) {
     if (band)
       status.appendChild(
         el('span', {
-          attrs: { style: 'margin-left:6px;font-size:10px;color:var(--text-muted)' },
+          attrs: { style: 'margin-left:6px;font-size:12px;color:var(--text-muted)' },
           text: ` · ${band} band`,
         }),
       );
