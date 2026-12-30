@@ -5,6 +5,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follo
 
 ## [Unreleased]
 
+### Changed — search engines may list the explorer
+
+- The explorer no longer carries `noindex`. It has a description, a canonical
+  address and a title that names the UAE. The embed and the labs stay `noindex`.
+- `robots.txt` is new and points to the sitemap, which now lists the explorer
+  beside the integration guide.
+- Copies served from `*.pages.dev` send `X-Robots-Tag: noindex`.
+
 ### Changed — quieter explorer, labs and connect pages
 
 - The loaded persona's name and description show in full in the header at every

@@ -225,9 +225,10 @@ if (fs.existsSync(previewSrc)) {
   );
 }
 
-// Keep documentation discoverable without indexing the explorer.
+// Redirects, robots.txt and sitemap for the explorer and the guide.
 const guideHtml = fs.readFileSync(path.join(out, 'src/integrate.html'), 'utf8');
-for (const [filename, contents] of Object.entries(discoveryFiles(guideHtml))) {
+const explorerHtml = fs.readFileSync(path.join(out, 'src/index.html'), 'utf8');
+for (const [filename, contents] of Object.entries(discoveryFiles(guideHtml, explorerHtml))) {
   fs.writeFileSync(path.join(out, filename), contents);
 }
 
@@ -252,7 +253,15 @@ fs.writeFileSync(path.join(out, '.nojekyll'), '');
 //   - On Netlify / Cloudflare Pages (the eventual OF-OS Commons target)
 //     these directives do take effect verbatim.
 // The file is emitted regardless so a host migration is drop-in.
-const headers = `/dist/*
+// The *.pages.dev addresses serve copies of the production site, so they are
+// kept out of search results.
+const headers = `https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+/dist/*
   Cache-Control: public, max-age=600, must-revalidate
 
 /src/*.js

@@ -35,11 +35,11 @@ def run(origin, mcp_origin=None, expected_revision=None):
 
     root, _ = get('')
     if root is not None:
-        check('Root canonical app entry', bool(re.search(r'<link\b[^>]*rel=["\']canonical["\'][^>]*href=["\']src/index\.html["\']', root)))
+        check('Root canonical app entry', bool(re.search(r'<link\b[^>]*rel=["\']canonical["\'][^>]*href=["\'](?:https://data-sandbox\.openfinance-os\.org/)?src/index\.html["\']', root)))
     get('', method='HEAD')
     app, _ = get('src/index.html')
     if app is not None:
-        check('Intentional app noindex', bool(re.search(r'<meta\b[^>]*name=["\']robots["\'][^>]*content=["\']noindex["\']', app)))
+        check('App open to search engines', not bool(re.search(r'<meta\b[^>]*name=["\']robots["\'][^>]*content=["\']noindex["\']', app)))
         check('Synthetic app identity', 'Open Finance Data Sandbox' in app and 'SYNTHETIC' in app)
     for relative in ['src/integrate.html', 'src/embed.html', 'src/labs.html']:
         get(relative)

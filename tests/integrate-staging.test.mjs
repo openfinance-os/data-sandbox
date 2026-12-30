@@ -24,16 +24,22 @@ if (!SITE_STAGED) {
   });
 } else
   describe('EXP-28..EXP-31 staging contract', () => {
-    it('stages the guide sitemap and compatibility redirect without indexing the app', () => {
+    it('stages the sitemap, robots.txt and redirects for the explorer and guide', () => {
       const sitemap = fs.readFileSync(need('sitemap.xml').p, 'utf8');
       const guide = fs.readFileSync(need('src/integrate.html').p, 'utf8');
       const root = fs.readFileSync(need('index.html').p, 'utf8');
       const alias = fs.readFileSync(need('integrate.html').p, 'utf8');
       const canonical = 'https://data-sandbox.openfinance-os.org/src/integrate.html';
-      expect([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1])).toEqual([canonical]);
+      expect([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1])).toEqual([
+        'https://data-sandbox.openfinance-os.org/src/index.html',
+        canonical,
+      ]);
       expect(guide).toContain(`rel="canonical" href="${canonical}"`);
       expect(alias).toContain('content="0; url=src/integrate.html"');
-      expect(root).toContain('name="robots" content="noindex"');
+      expect(root).not.toContain('noindex');
+      expect(fs.readFileSync(need('robots.txt').p, 'utf8')).toContain('Sitemap: https://');
+      const headers = fs.readFileSync(need('_headers').p, 'utf8');
+      expect(headers).toMatch(/^https:\/\/:project\.pages\.dev\/\*\n  X-Robots-Tag: noindex$/m);
       expect(root).toContain('href="https://data-sandbox.openfinance-os.org/src/index.html"');
     });
 

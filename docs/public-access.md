@@ -3,7 +3,7 @@
 The discoverable introduction is [OpenFinance-OS Commons](https://openfinance-os.org/commons/data-sandbox/).
 The public application and data origin is `https://data-sandbox.openfinance-os.org/`.
 Its root HTML refresh and canonical target resolve to `src/index.html`; Cloudflare Pages may normalize that to `src/`.
-Application URLs preserve the persona, profile, seed and corpus version. The application deliberately remains `noindex`.
+Application URLs preserve the persona, profile, seed and corpus version. Since 30 December 2026 search engines may list the application; the embed and the labs remain `noindex`.
 GitHub Pages is a deployment mirror, not the canonical application hostname. No search-crawler identity or indexing change is implied by a successful HTTP check.
 
 ## Diagnosed failure
@@ -42,7 +42,7 @@ Cloudflare documents [selective configuration settings](https://developers.cloud
 
 ## Verify public delivery
 
-Run `python3 tools/check-public-access.py`. It uses the ordinary urllib client with no identity override and checks root/HEAD access, app and integration/embed/lab pages, intended noindex, release/fixture metadata parity, three domain fixtures, CORS, an unsupported fixture's 404, and site/MCP revision/corpus/date/pins parity. Use `--expected-revision <full-sha>` after a release to reject stale deployments. It exits nonzero on any failed check and writes `artifacts/public-access.json`.
+Run `python3 tools/check-public-access.py`. It uses the ordinary urllib client with no identity override and checks root/HEAD access, app and integration/embed/lab pages, the explorer being open to search engines, release/fixture metadata parity, three domain fixtures, CORS, an unsupported fixture's 404, and site/MCP revision/corpus/date/pins parity. Use `--expected-revision <full-sha>` after a release to reject stale deployments. It exits nonzero on any failed check and writes `artifacts/public-access.json`.
 
 For a local staged-site check, pass `--origin http://127.0.0.1:8000 --mcp-origin ''`. The CDN CORS checks deliberately fail on the minimal local server, which does not implement CDN headers; use the public origin for acceptance.
 

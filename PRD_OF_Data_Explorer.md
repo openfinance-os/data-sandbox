@@ -357,7 +357,7 @@ The sandbox is a **Commons contribution** at `https://openfinance-os.org/commons
 The sandbox is:
 
 - **Public-by-default** — anyone can land on the page, load any persona under any LFI profile, view any field, and copy/share a URL. No login wall, anywhere.
-- **Indexable, shareable, citable** — server-rendered key paths, OpenGraph metadata, persistent URLs. The OF-OS Commons feed surfaces it. Pre-publication staging deployments carry `<meta name="robots" content="noindex">` (currently in `src/index.html`); the Commons publication flip removes the tag as part of the §11 pre-publication checklist.
+- **Indexable, shareable, citable** — server-rendered key paths, OpenGraph metadata, persistent URLs. The OF-OS Commons feed surfaces it. Staging carried `<meta name="robots" content="noindex">` in `src/index.html` until the tag was removed by decision on 30 December 2026.
 - **Self-contained** — the artefact has no backend dependencies. It is a single static HTML+JS bundle that runs the synthetic-data generator client-side.
 
 ### 6.2 Stack
@@ -606,7 +606,7 @@ The deployment-platform decision is resolved (OF-OS Commons), the analytics surf
 - Cross-link from the *Credit Underwriting in the UAE* Commons article in place (static link — no deep-link with persona+LFI preselected, per resolved former OQ-EXP-04).
 - Accessibility check (WCAG 2.1 AA target).
 - PostHog analytics events instrumented and verified anonymous-only (per amended D-08 — wire-up may land in a v1.0.x patch rather than blocking publication).
-- `<meta name="robots" content="noindex">` removed from `src/index.html` (currently set for staging per §6.1).
+- `<meta name="robots" content="noindex">` removed from `src/index.html`. Decided by Michael Hartmann on 30 December 2026, ahead of the other items on this list.
 - Canonical OF-OS Commons slug locked across `src/url.js` (`slugBase` default) and `src/integrate.html` per D-12.
 
 ---
@@ -730,7 +730,7 @@ D-11 is extended for the corrected corpus: corpus 0.1.0 is a new release. `/fixt
 
 New requirements: one explicit reference clock independent of schema retrieval; full scenario identity (corpus/generator, persona/recipe, role/profile, seed, date and domain provenance); shared portable exporters; local HTTP mock with curated/custom/role data and API Hub-labelled consent/failure simulations; exhaustive scenario/filter-bound cursor retrieval; complete booked numerical summaries separated by currency with paged source evidence; normalized table joins; generated types/validator; guided income, SME, consent and banking/insurance labs; opt-in separated evaluation inputs/labels with entity/persona-family holdouts; optional domain archives and a compatible full corpus.
 
-Five-minute first-result completion is a hypothesis requiring observed user sessions, not an acceptance result inferred from code. Public explorer/packages/MCP parity requires live release evidence and publishing prerequisites. noindex remains an explicit release-stage choice. Anonymous allowlisted self-reported lab completion supplements voluntary feedback; it does not prove cross-session retention. The retired Service Worker is not a portable HTTP integration; static payload files ignore pagination query parameters.
+Five-minute first-result completion is a hypothesis requiring observed user sessions, not an acceptance result inferred from code. Public explorer/packages/MCP parity requires live release evidence and publishing prerequisites. noindex was an explicit release-stage choice; it was lifted for the explorer on 30 December 2026 and remains on the embed and the labs. Anonymous allowlisted self-reported lab completion supplements voluntary feedback; it does not prove cross-session retention. The retired Service Worker is not a portable HTTP integration; static payload files ignore pagination query parameters.
 
 ## Approved v2.2 preview amendment — 28 November 2026
 

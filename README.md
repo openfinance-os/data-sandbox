@@ -126,6 +126,6 @@ node tools/check-spec-drift.mjs
 
 `check:dist-clean` requires generated outputs to have been committed. Do not weaken checks to accommodate an uncommitted working tree. Releases validate the exact trusted main revision; dependent MCP publication requires its matching fixture version already in npm. Health metadata carries revision, corpus date/version, domain pins and tool catalogue hash. The post-deploy smoke performs actual synthetic banking, insurance, secondary-bank and ATM reads.
 
-Publishing the npm and PyPI packages is pending registry credentials and configuration. The explorer stays `noindex` until the public experience has been verified. Analytics stay anonymous and allowlisted; optional lab completion is self-reported within a session and does not establish retention or user success. No outreach or user research has been performed by this change.
+Publishing the npm and PyPI packages is pending registry credentials and configuration. Search engines may list the explorer and the integration guide; the embed and the labs stay `noindex` (see `docs/search-discovery.md`). Analytics stay anonymous and allowlisted; optional lab completion is self-reported within a session and does not establish retention or user success. No outreach or user research has been performed by this change.
 
 Code and loader license: MIT. Synthetic fixture data: CC0. Not endorsed by CBUAE, Nebras or any named institution.
