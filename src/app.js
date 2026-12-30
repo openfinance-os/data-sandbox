@@ -239,19 +239,17 @@ const { startTour } = createTour({
   renderNavigator,
   renderPayload,
   renderCoverage,
-  onClose: () => demoteTourButton(),
+  onClose: () => markTourSeen(),
 });
 
-// Demote the prominent "Tour" button to a small ⓘ icon once the user has
-// seen the walkthrough (finish/skip/click-outside all route through
-// closeTour). State is JS-only per EXP-22 — a refresh re-arms the prominent
-// label, and cold-landing visitors get auto-launched again next session.
-function demoteTourButton() {
+// Once the walkthrough has been seen (finish/skip/click-outside all route
+// through closeTour) the button offers a replay. It keeps the word "Tour":
+// the ⓘ symbol means "explain this" everywhere else. State is JS-only per
+// EXP-22, so cold-landing visitors get the tour again next session.
+function markTourSeen() {
   const btn = document.getElementById('tour-btn');
   if (!btn) return;
-  btn.classList.add('topbar-btn-icon');
-  btn.textContent = 'ⓘ';
-  btn.setAttribute('aria-label', 'Replay guided tour');
+  btn.setAttribute('aria-label', 'Tour: replay');
   btn.setAttribute('title', 'Replay the 5-step guided tour');
 }
 // Compare-LFIs is opt-in (button or ?compare= permalink) and already renders
@@ -664,12 +662,11 @@ async function init() {
   // — first-visit orientation. EXP-22 forbids storage-based "first visit"
   // detection, so we reuse the same isColdLanding signal that drives the
   // welcome cards. URL-with-params is treated as a returning visitor —
-  // the Tour button starts demoted to ⓘ and the tour does not auto-launch.
-  // After finish/skip on a cold landing, the button likewise demotes.
+  // the tour does not auto-launch and the Tour button offers a replay.
   if (isColdLanding && !state.tourSeen) {
     startTour();
   } else {
-    demoteTourButton();
+    markTourSeen();
   }
 }
 
@@ -1070,6 +1067,17 @@ function buildPersonaList() {
   }
 }
 
+// Bring the loaded persona into view in the library, without moving the page.
+function revealActivePersona() {
+  const list = document.getElementById('persona-list');
+  const card = list?.querySelector('.persona-card.active');
+  if (!card) return;
+  const a = card.getBoundingClientRect();
+  const b = list.getBoundingClientRect();
+  if (a.top >= b.top && a.bottom <= b.bottom) return;
+  list.scrollTop += a.top - b.top - 8;
+}
+
 function syncControls() {
   // PR-11 — the visible persona dropdown is gone; persona switching is
   // driven by the left-pane persona library only. Hidden legacy LFI
@@ -1421,7 +1429,8 @@ async function rebuildAndRender() {
     // There is no customer behind an ATM directory, so the topbar persona
     // slot is collapsed.
     const slot = document.getElementById('topbar-persona');
-    if (slot) slot.classList.add('is-empty');
+    if (slot) slot.classList.add('is-empty', 'is-atm');
+    document.body.classList.add('is-atm-domain');
     renderAtmBundle();
     pushPermalink();
     setTimeout(() => body?.classList.remove('is-fading'), 30);
@@ -1434,6 +1443,7 @@ async function rebuildAndRender() {
   state.txHighlight = new Set();
   state.crossLink = null;
   syncControls();
+  revealActivePersona();
   renderTopbarPersona();
   renderNavigator();
   renderPayload();
@@ -1518,7 +1528,8 @@ function renderTopbarPersona() {
     slot.classList.add('is-empty');
     return;
   }
-  slot.classList.remove('is-empty');
+  slot.classList.remove('is-empty', 'is-atm');
+  document.body.classList.remove('is-atm-domain');
 
   const avatarSlot = document.getElementById('topbar-persona-avatar');
   avatarSlot.replaceChildren(personaAvatarEl(state.personaId, persona, 'sm'));
@@ -1852,6 +1863,7 @@ function renderNavigator() {
 // PR #8 — the visible numeric "50%" badge is replaced by a tooltip that
 // surfaces the underlying populated/total ratio; the bar itself stays as
 // the at-a-glance affordance.
+const ACCOUNT_PREFIX = '/accounts/{AccountId}/';
 function navButton({ endpoint, accountId, active, onSelect }) {
   const isVirtual = endpoint === UNDERWRITING_PSEUDO || endpoint === OVERVIEW_PSEUDO;
   const btn = el('button', {
@@ -1873,7 +1885,18 @@ function navButton({ endpoint, accountId, active, onSelect }) {
   let label = endpoint;
   if (endpoint === UNDERWRITING_PSEUDO) label = '◇ Underwriting summary';
   else if (endpoint === OVERVIEW_PSEUDO) label = '◇ Persona overview';
-  btn.appendChild(el('span', { class: 'nav-endpoint-label', text: label }));
+  const labelEl = el('span', { class: 'nav-endpoint-label' });
+  // Under an account header the shared prefix is the same on every row and
+  // pushed the meter out of the pane. Show the part that differs; the full
+  // path stays in the accessible name, the tooltip and the payload toolbar.
+  if (accountId && label.startsWith(ACCOUNT_PREFIX)) {
+    labelEl.appendChild(el('span', { class: 'visually-hidden', text: '/accounts/{AccountId}' }));
+    labelEl.appendChild(document.createTextNode(label.slice(ACCOUNT_PREFIX.length - 1)));
+    btn.title = endpoint;
+  } else {
+    labelEl.textContent = label;
+  }
+  btn.appendChild(labelEl);
   if (accountId) {
     const cov = coverageForEndpoint(state.bundle, endpoint, accountId);
     if (cov.total > 0) {
@@ -2424,7 +2447,7 @@ function renderWelcomeCards() {
     attrs: { role: 'region', 'aria-label': 'Welcome — three ways to use this' },
   });
   const head = el('div', { class: 'welcome-head' });
-  head.appendChild(el('span', { class: 'welcome-eyebrow', text: 'Welcome' }));
+  head.appendChild(el('h2', { class: 'welcome-title', text: 'Three ways to use the sandbox' }));
   head.appendChild(
     el('button', {
       class: 'welcome-dismiss',
@@ -2437,7 +2460,6 @@ function renderWelcomeCards() {
     }),
   );
   wrap.appendChild(head);
-  wrap.appendChild(el('h2', { class: 'welcome-title', text: 'Three ways to use the sandbox' }));
 
   const grid = el('div', { class: 'welcome-grid' });
 
@@ -2562,7 +2584,7 @@ function renderPersonaOverview(body) {
       .join(' · ');
     if (detail)
       inc.appendChild(
-        el('div', { attrs: { style: 'color:var(--text-muted);font-size:11px' }, text: detail }),
+        el('div', { attrs: { style: 'color:var(--text-muted);font-size:12px' }, text: detail }),
       );
     grid.appendChild(inc);
   }

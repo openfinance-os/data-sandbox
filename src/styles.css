@@ -237,7 +237,7 @@ input:focus,
   align-items: center;
   gap: 4px;
   font: inherit;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
   padding: 3px 8px;
@@ -279,7 +279,7 @@ input:focus,
   margin-inline-end: 4px;
 }
 
-/* PR-10 — Persona slot inside the topbar. Replaces the prior standalone
+/* Persona slot inside the topbar. Replaces the prior standalone
    .persona-hero strip and the OF-OS wordmark block: the active persona
    (avatar 36×36 + name + derived tagline) plus a small inline
    attribution sits in the topbar's left edge. */
@@ -292,17 +292,15 @@ input:focus,
   align-items: center;
   gap: 10px;
   min-width: 0;
-  flex: 0 1 280px;
-  padding-inline-end: 10px;
-  border-inline-end: 1px solid var(--border);
+  flex: 1 1 280px;
+}
+/* An ATM directory has no customer behind it. */
+.topbar-persona.is-atm {
+  display: none;
 }
 @media (max-width: 760px) {
   .topbar-persona {
     flex: 1 1 100%;
-    padding-inline-end: 0;
-    border-inline-end: 0;
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 6px;
   }
 }
 .topbar-persona-avatar {
@@ -331,59 +329,28 @@ input:focus,
   flex: 1 1 auto;
   line-height: 1.25;
 }
-.topbar-persona-line {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  min-width: 0;
-}
 .topbar-persona-name {
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   min-width: 0;
-}
-.topbar-attribution {
-  font-size: 10px;
-  font-weight: 400;
-  color: var(--text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  min-width: 0;
-  flex: 0 1 auto;
 }
 .topbar-persona.is-empty .topbar-persona-name {
   display: none;
 }
 .topbar-persona-tagline {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   min-width: 0;
 }
 @media (max-width: 1099px) {
-  .topbar-attribution {
-    display: none;
-  }
   .topbar-persona {
-    flex: 0 1 240px;
+    flex: 1 1 100%;
   }
 }
 @media (max-width: 760px) {
   .topbar-persona {
     min-block-size: 52px;
-  }
-  .topbar-persona-tagline {
-    white-space: normal;
-    -webkit-line-clamp: 2;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
   }
 }
 
@@ -403,7 +370,7 @@ input:focus,
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
-  margin-inline-start: auto;
+  width: 100%;
 }
 
 /* Group the persona/LFI/seed scenario selector controls together, then
@@ -427,14 +394,27 @@ input:focus,
 .controls-scenario {
   gap: 10px;
 }
+.controls-scenario {
+  flex: 1 1 100%;
+}
+@media (min-width: 761px) {
+  .controls-scenario > .control-group {
+    align-self: flex-start;
+  }
+}
+/* What the data is on the left; the tools on the right. */
 .controls-runstate {
   gap: 6px;
+  flex: 1 1 100%;
+}
+.controls-runstate #find-btn {
+  margin-inline-start: auto;
 }
 
 .control-group {
   display: flex;
   flex-direction: column;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-muted);
 }
 
@@ -467,6 +447,7 @@ input:focus,
 }
 .lfi-seg {
   display: inline-flex;
+  align-self: flex-start;
   align-items: stretch;
   border: 1px solid var(--border-strong);
   border-radius: 4px;
@@ -484,6 +465,13 @@ input:focus,
   color: var(--text);
   cursor: pointer;
   min-width: 56px;
+}
+.lfi-seg button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+.lfi-seg button[aria-checked='true']:focus-visible {
+  outline-color: var(--mandatory-fg);
 }
 .lfi-seg button:last-child {
   border-inline-end: none;
@@ -507,10 +495,9 @@ input:focus,
   background: var(--accent-soft);
 }
 .lfi-caption {
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--text-muted);
   padding: 2px 2px 0;
-  max-width: 320px;
   line-height: 1.3;
 }
 .lfi-compare-row {
@@ -525,13 +512,13 @@ input:focus,
   display: none;
 }
 .lfi-compare-row .control-label {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-muted);
 }
 .lfi-seg-compare button {
   min-width: 50px;
   padding: 3px 8px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .lfi-compare-swap,
 .lfi-compare-close {
@@ -555,14 +542,48 @@ input:focus,
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
+/* Label and its ⓘ on one line, the field and Reset on the next. */
+.control-seed {
+  display: grid;
+  grid-template-columns: max-content minmax(56px, 1fr) auto;
+  align-items: center;
+  gap: 2px 4px;
+}
 .control-seed[hidden] {
   display: none;
+}
+.control-seed .info-trigger {
+  grid-area: 1 / 2;
+  justify-self: start;
+}
+.control-seed input {
+  grid-area: 2 / 1 / auto / span 2;
+  width: 96px;
+}
+.seed-reset {
+  grid-area: 2 / 3;
+  font: inherit;
+  font-size: 12px;
+  padding: 4px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--bg-card);
+  color: var(--text);
+}
+.seed-reset:hover {
+  background: var(--accent-soft);
+}
+.control-lang {
+  display: grid;
+  grid-template-rows: auto auto;
+  grid-auto-flow: column;
+  gap: 2px 10px;
 }
 
 .version-pin {
   min-inline-size: 160px;
   font-family: ui-monospace, 'SF Mono', Menlo, monospace;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
   padding: 2px 6px;
   background: var(--bg-soft);
@@ -571,7 +592,7 @@ input:focus,
 }
 
 .topbar-btn {
-  font-size: 11px;
+  font-size: 12px;
   padding: 4px 10px;
   border-radius: 3px;
   border: 1px solid var(--border-strong);
@@ -584,20 +605,6 @@ input:focus,
 .topbar-btn:hover {
   background: var(--accent-soft);
 }
-/* Demoted state for the Tour button after the user has seen the walkthrough
-   (PR #2). Same hover/focus affordances as .topbar-btn but compact, icon-only,
-   keyboard-restorable. */
-.topbar-btn.topbar-btn-icon {
-  font-size: 15px;
-  line-height: 1;
-  padding: 2px 6px;
-  min-width: 0;
-  color: var(--text-muted);
-  border-color: var(--border);
-}
-.topbar-btn.topbar-btn-icon:hover {
-  color: var(--text);
-}
 .topbar-btn:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
@@ -606,7 +613,7 @@ input:focus,
 /* Phase 2.0 multi-domain selector. Banking is the default; preview-status
    domains (e.g. insurance) are tagged "(preview)" in the option label. */
 .domain-chip {
-  font-size: 11px;
+  font-size: 12px;
   padding: 3px 6px;
   border-radius: 3px;
   border: 1px solid var(--border-strong);
@@ -636,7 +643,7 @@ input:focus,
   padding: 12px;
   overflow-x: auto;
   font-family: ui-monospace, 'SF Mono', Menlo, monospace;
-  font-size: 11px;
+  font-size: 12px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   color: var(--text);
@@ -663,7 +670,7 @@ input:focus,
 .payload-error pre {
   margin: 0;
   font-family: ui-monospace, 'SF Mono', Menlo, monospace;
-  font-size: 11px;
+  font-size: 12px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   color: var(--text-muted);
@@ -772,7 +779,7 @@ input:focus,
   color: var(--accent);
 }
 .find-result-meta {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
 }
 .find-empty {
@@ -784,7 +791,7 @@ input:focus,
 .find-hint {
   padding: 6px 12px;
   background: var(--bg-soft);
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-muted);
   display: flex;
   justify-content: space-between;
@@ -792,7 +799,7 @@ input:focus,
 }
 .find-hint kbd {
   font-family: ui-monospace, 'SF Mono', Menlo, monospace;
-  font-size: 10px;
+  font-size: 12px;
   padding: 1px 4px;
   border: 1px solid var(--border-strong);
   border-radius: 3px;
@@ -913,7 +920,7 @@ input:focus,
 }
 .export-note {
   margin: 0 0 12px;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.5;
   color: var(--text);
 }
@@ -955,9 +962,7 @@ input:focus,
   padding: 18px 20px;
 }
 .tour-step-num {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: 12px;
   color: var(--text-muted);
   margin-bottom: 4px;
 }
@@ -991,7 +996,7 @@ input:focus,
   border-color: var(--accent);
 }
 .tour-skip {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
   background: none;
   border: none;
@@ -1024,9 +1029,7 @@ input:focus,
   border-radius: 4px;
 }
 .coverage-label {
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 12px;
   color: var(--text-muted);
   cursor: help;
 }
@@ -1040,9 +1043,7 @@ input:focus,
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  font-size: 9px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-size: 12px;
   color: var(--text-muted);
   cursor: help;
 }
@@ -1163,10 +1164,8 @@ input:focus,
   border-inline-end: 1px solid var(--border);
   cursor: pointer;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   padding: 8px 0;
   display: flex;
   align-items: center;
@@ -1239,8 +1238,6 @@ input:focus,
   background: var(--bg-soft);
   font-weight: 600;
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--text-muted);
 }
 /* Navigator-pane header carries the bundle-level Coverage meter inline,
@@ -1258,7 +1255,7 @@ input:focus,
 }
 .pane-header-with-coverage .coverage {
   padding: 2px 8px;
-  font-size: 11px;
+  font-size: 12px;
   text-transform: none;
   letter-spacing: 0;
 }
@@ -1296,10 +1293,8 @@ input:focus,
 .jtbd-rail .jtbd-chip,
 .segment-rail .jtbd-chip {
   font: inherit;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
   padding: 3px 8px;
   border-radius: 999px;
   border: 1px solid var(--border-strong);
@@ -1324,7 +1319,7 @@ input:focus,
   padding: 6px 8px;
   border-bottom: 1px solid var(--border);
   background: var(--bg-soft);
-  font-size: 11px;
+  font-size: 12px;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -1337,7 +1332,7 @@ input:focus,
   color: var(--text-muted);
 }
 .stress-filter-bar button {
-  font-size: 10px;
+  font-size: 12px;
   padding: 2px 8px;
   border: 1px solid var(--border-strong);
   border-radius: 999px;
@@ -1394,7 +1389,7 @@ input:focus,
 }
 .tx-monthly summary::before {
   content: '▸';
-  font-size: 10px;
+  font-size: 12px;
   margin-inline-end: 4px;
   color: var(--text-muted);
 }
@@ -1404,13 +1399,13 @@ input:focus,
 .tx-monthly summary .roll-badge {
   font-weight: 400;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 .tx-monthly table {
   width: 100%;
   border-collapse: collapse;
   margin: 0;
-  font-size: 11px;
+  font-size: 12px;
 }
 .tx-monthly th,
 .tx-monthly td {
@@ -1444,8 +1439,8 @@ input:focus,
   background: var(--bg);
   cursor: pointer;
   display: grid;
-  grid-template-columns: 40px 1fr;
-  column-gap: 10px;
+  grid-template-columns: 32px 1fr;
+  column-gap: 8px;
   row-gap: 4px;
   align-items: start;
 }
@@ -1473,8 +1468,8 @@ input:focus,
   height: 100%;
 }
 .persona-avatar-sm {
-  width: 40px;
-  height: 40px;
+  width: 32px;
+  height: 32px;
   margin-top: 2px;
 }
 .persona-avatar-md {
@@ -1519,22 +1514,22 @@ button.persona-name {
   padding: 0;
   margin: 0;
   font: inherit;
+  font-size: 13px;
+  line-height: 1.35;
   font-weight: 600;
   color: inherit;
   text-align: inherit;
   cursor: pointer;
 }
 .persona-archetype {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 /* "Best for" — derived from stress_coverage at render time so the persona
    library answers "which one of these answers my JTBD?" without scanning
    each narrative. */
 .persona-best {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--accent);
   font-weight: 600;
   margin-top: 2px;
@@ -1543,12 +1538,10 @@ button.persona-name {
   content: 'Best for · ';
   font-weight: 500;
   color: var(--text-muted);
-  text-transform: uppercase;
-  font-size: 9px;
-  letter-spacing: 0.04em;
+  font-size: 12px;
 }
 .persona-narrative {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text);
   line-height: 1.4;
   margin-top: 4px;
@@ -1563,7 +1556,7 @@ button.persona-name {
 }
 .persona-jtbd-chip {
   font: inherit;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   padding: 2px 7px;
   border-radius: 999px;
@@ -1591,15 +1584,13 @@ button.persona-name {
    live behind a click. Applies to every card uniformly per PR #4. */
 .persona-more {
   margin-top: 4px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .persona-more > summary.persona-more-summary {
   cursor: pointer;
   color: var(--text-muted);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   padding: 2px 0;
   list-style: none;
 }
@@ -1634,7 +1625,7 @@ button.persona-name {
   margin-top: 2px;
 }
 .stress-chip {
-  font-size: 9px;
+  font-size: 12px;
   padding: 1px 5px;
   border: 1px solid var(--border-strong);
   border-radius: 999px;
@@ -1692,9 +1683,7 @@ button.persona-name {
 /* Section-header hierarchy — "BUNDLE-LEVEL" / "CURRENT ACCOUNT · …" sit
    above the endpoint buttons in distinctly smaller typography. */
 .nav-account-header {
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: 12px;
   font-weight: 700;
   color: var(--text-muted);
   margin-bottom: 4px;
@@ -1704,10 +1693,11 @@ button.persona-name {
   color: var(--accent);
 }
 .nav-endpoint {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 0 3px 14px;
+  padding: 3px 6px 3px 8px;
   color: var(--text);
   cursor: pointer;
   border: none;
@@ -1715,17 +1705,15 @@ button.persona-name {
   text-align: start;
   width: 100%;
   font-family: inherit;
-  /* Reserve room for the left accent bar so the active row doesn't shift. */
-  border-inline-start: 3px solid transparent;
+  border-radius: 4px;
 }
 .nav-endpoint:hover {
   color: var(--accent);
 }
-/* PR #8 — active row is bold and carries a left accent bar. */
+/* The active row is bold on a soft fill. */
 .nav-endpoint.active {
   color: var(--accent);
   font-weight: 700;
-  border-inline-start-color: var(--accent);
   background: var(--accent-soft);
 }
 .nav-endpoint:focus-visible {
@@ -1758,7 +1746,7 @@ details.nav-account > summary.nav-account-header::-webkit-details-marker {
 details.nav-account > summary.nav-account-header::before {
   content: '▸';
   display: inline-block;
-  font-size: 9px;
+  font-size: 12px;
   margin-inline-end: 4px;
   color: var(--text-muted);
   transition: transform 120ms ease;
@@ -1776,6 +1764,8 @@ details.nav-account > summary.nav-account-header:focus-visible {
 
 .nav-endpoint-label {
   flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: break-word;
   font-size: 12px;
 }
 
@@ -1807,7 +1797,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
   --submeter-color: var(--accent);
 }
 .nav-submeter-pct {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-muted);
   min-width: 30px;
   text-align: end;
@@ -1835,7 +1825,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
   background: var(--bg-soft);
   border: 1px solid var(--border-strong);
   border-radius: 3px;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .payload-area {
@@ -1878,6 +1868,16 @@ details.nav-account > summary.nav-account-header:focus-visible {
   min-width: 90px;
 }
 
+.tx-filter-bar input[type='checkbox'] {
+  min-width: 0;
+  margin: 0 4px 0 0;
+  margin-inline: 0 4px;
+}
+.tx-filter-bar label:has(> input[type='checkbox']) {
+  display: inline-flex;
+  align-items: center;
+}
+
 .tx-filter-bar input[type='search'] {
   min-width: 160px;
 }
@@ -1889,11 +1889,11 @@ details.nav-account > summary.nav-account-header:focus-visible {
   border: 1px solid var(--border-strong);
   border-radius: 3px;
   cursor: pointer;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .tx-filter-summary {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
   padding: 0 12px;
 }
@@ -1907,28 +1907,22 @@ details.nav-account > summary.nav-account-header:focus-visible {
 }
 .payload-rendered th.sortable.sort-asc::after {
   content: ' ▲';
-  font-size: 9px;
+  font-size: 12px;
   color: var(--accent);
 }
 .payload-rendered th.sortable.sort-desc::after {
   content: ' ▼';
-  font-size: 9px;
+  font-size: 12px;
   color: var(--accent);
 }
 
 .payload-rendered tr.tx-highlight td {
   background: var(--accent-soft);
 }
-.payload-rendered tr.tx-highlight td:first-child {
-  border-inline-start: 3px solid var(--accent);
-}
 
 /* NSF / rejected-debit rows — Aisha's anchor scan signal. */
 .payload-rendered tr.tx-rejected td {
   background: var(--danger-row);
-}
-.payload-rendered tr.tx-rejected td:first-child {
-  border-inline-start: 3px solid var(--danger-accent);
 }
 .payload-rendered tr.tx-rejected td {
   color: var(--danger-fg);
@@ -1967,7 +1961,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
 /* PII badge in column headers + field card. */
 .pii-badge {
   display: inline-block;
-  font-size: 9px;
+  font-size: 12px;
   padding: 1px 4px;
   margin-inline-start: 4px;
   border: 1px solid var(--caution-border);
@@ -1983,7 +1977,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
   padding: 0 4px;
 }
@@ -2008,7 +2002,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
   border: 1px solid var(--border-strong);
   border-radius: 3px;
   cursor: pointer;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .endpoint-label {
@@ -2026,12 +2020,12 @@ details.nav-account > summary.nav-account-header:focus-visible {
   display: flex;
   gap: 4px;
 }
-.export-btn {
+.export-group .export-btn {
   padding: 4px 10px;
   border: 1px solid var(--border-strong);
-  border-radius: 3px;
+  border-radius: 4px;
   background: var(--bg-card);
-  font-size: 11px;
+  font-size: 12px;
 }
 .export-btn:hover {
   background: var(--accent-soft);
@@ -2052,6 +2046,8 @@ details.nav-account > summary.nav-account-header:focus-visible {
 }
 .toggle:last-child {
   border-radius: 0 4px 4px 0;
+}
+.toggle-group .toggle + .toggle {
   border-inline-start: none;
 }
 .toggle.active {
@@ -2100,9 +2096,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
 }
 .payload-rendered th {
   font-weight: 600;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
+  font-size: 12px;
   color: var(--text-muted);
   border-top: 3px solid var(--border-strong);
   background: var(--bg-soft);
@@ -2154,7 +2148,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
 /* Smaller pill in column headers — the stripe carries the colour, the pill
    carries the M/O/C label (a11y per EXP-23(g)). */
 .payload-rendered th .pill {
-  font-size: 9px;
+  font-size: 12px;
   padding: 1px 4px;
   margin-inline-end: 4px;
   min-width: 12px;
@@ -2228,12 +2222,11 @@ details.nav-account > summary.nav-account-header:focus-visible {
 }
 .uw-card-title {
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--text-muted);
   font-weight: 700;
 }
 .uw-card-value {
+  white-space: nowrap;
   font-size: 20px;
   font-weight: 700;
   color: var(--accent);
@@ -2246,7 +2239,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
 }
 .uw-card-formula,
 .uw-card-contrib {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
 }
 .uw-card-formula summary,
@@ -2263,7 +2256,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
 .uw-card-formula summary::before,
 .uw-card-contrib summary::before {
   content: '▸ ';
-  font-size: 9px;
+  font-size: 12px;
   color: var(--text-muted);
 }
 .uw-card-formula[open] summary::before,
@@ -2272,7 +2265,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
 }
 .uw-card-formula p {
   margin: 6px 0 0;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
   color: var(--text);
 }
@@ -2284,7 +2277,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
 }
 .uw-card-contrib li {
   font-family: ui-monospace, 'SF Mono', Menlo, monospace;
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 1.4;
   color: var(--text);
 }
@@ -2296,7 +2289,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
   margin: 6px 0 4px;
   padding: 3px 8px;
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--accent);
   background: var(--accent-soft);
@@ -2351,7 +2344,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
   border: 1px solid var(--border-strong);
   border-radius: 3px;
   background: var(--bg-card);
-  font-size: 11px;
+  font-size: 12px;
   cursor: pointer;
 }
 .compare-bar .swap:hover {
@@ -2371,16 +2364,14 @@ details.nav-account > summary.nav-account-header:focus-visible {
   line-height: 1.2;
 }
 .compare-persona-lfis {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   margin-top: 3px;
 }
 
 .compare-summary {
   padding: 4px 12px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
   background: var(--bg);
   border-bottom: 1px solid var(--border);
@@ -2406,9 +2397,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
   padding: 6px 12px;
   background: var(--bg-soft);
   border-bottom: 1px solid var(--border);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 12px;
   font-weight: 700;
   color: var(--text-muted);
 }
@@ -2424,7 +2413,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
 }
 .payload-rendered td.diff-only-here::after {
   content: ' ✚';
-  font-size: 10px;
+  font-size: 12px;
   color: var(--accent);
   font-weight: 700;
 }
@@ -2441,7 +2430,6 @@ details.nav-account > summary.nav-account-header:focus-visible {
 .compare-na-banner {
   margin: 0 0 12px;
   padding: 8px 12px;
-  border-inline-start: 3px solid var(--conditional-fg, #b67c00);
   background: var(--highlight-bg);
   color: var(--text);
   font-size: 12px;
@@ -2454,10 +2442,9 @@ details.nav-account > summary.nav-account-header:focus-visible {
 .insurance-empty-banner {
   margin: 0 0 12px;
   padding: 10px 14px;
-  border-inline-start: 3px solid var(--accent);
   background: var(--accent-soft);
   color: var(--text);
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.5;
   border-radius: 2px;
 }
@@ -2478,7 +2465,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
 
 .payload-raw {
   font-family: ui-monospace, 'SF Mono', Menlo, monospace;
-  font-size: 11px;
+  font-size: 12px;
   white-space: pre;
   background: var(--bg-soft);
   padding: 8px;
@@ -2491,13 +2478,11 @@ details.nav-account > summary.nav-account-header:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1;
   padding: 3px 6px;
   border-radius: 3px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   margin-inline-end: 6px;
   min-width: 18px;
   border: 1.5px solid transparent;
@@ -2563,10 +2548,8 @@ details.nav-account > summary.nav-account-header:focus-visible {
 }
 .fc-row .k {
   flex: 0 0 88px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
 }
 .fc-row .v {
   flex: 1 1 auto;
@@ -2578,7 +2561,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
 .footer {
   padding: 6px 16px;
   border-top: 1px solid var(--border);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
   background: var(--bg-card);
   flex: 0 0 auto;
@@ -2611,18 +2594,13 @@ details.nav-account > summary.nav-account-header:focus-visible {
   margin: 0;
 }
 .persona-overview .po-archetype {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 12px;
   color: var(--text-muted);
 }
 .persona-overview .po-narrative {
   font-size: 14px;
   line-height: 1.55;
-  background: var(--bg-soft);
-  border-inline-start: 3px solid var(--accent);
-  padding: 10px 14px;
-  border-radius: 0 4px 4px 0;
+  max-width: 70ch;
 }
 .persona-overview .po-grid {
   display: grid;
@@ -2637,9 +2615,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
   font-size: 12px;
 }
 .persona-overview .po-card-title {
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 12px;
   color: var(--text-muted);
   font-weight: 700;
   margin-bottom: 4px;
@@ -2705,7 +2681,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
 }
 .persona-overview .demo-panel-summary::before {
   content: '▸';
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
   transition: transform 120ms ease;
 }
@@ -2713,9 +2689,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
   transform: rotate(90deg);
 }
 .persona-overview .demo-panel-eyebrow {
-  font-size: 10.5px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 12px;
   color: var(--accent);
   font-weight: 600;
 }
@@ -2727,7 +2701,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
 .persona-overview .demo-panel-note {
   margin: 0;
   padding: 0 12px 8px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-muted);
   line-height: 1.5;
 }
@@ -2742,9 +2716,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
   padding: 10px 12px 12px;
 }
 .persona-overview .demo-row-eyebrow {
-  font-size: 10.5px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 12px;
   color: var(--accent);
   font-weight: 600;
   margin-bottom: 2px;
@@ -2762,7 +2734,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
   border: 1px solid var(--border-strong);
   border-radius: 3px;
   font-family: ui-monospace, 'SF Mono', Menlo, monospace;
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.5;
   white-space: pre-wrap;
   word-break: break-all;
@@ -2823,12 +2795,12 @@ details.nav-account > summary.nav-account-header:focus-visible {
   margin-bottom: 4px;
 }
 .hovercard .hc-guidance {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text);
   line-height: 1.4;
 }
 .hovercard .hc-meta {
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--text-muted);
   margin-top: 4px;
 }
@@ -2844,7 +2816,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
 .payload-rendered tbody tr.field-row td {
   background: var(--bg-soft);
   border-bottom: 1px solid var(--border-strong);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
   vertical-align: top;
   padding: 6px 8px;
@@ -2853,20 +2825,20 @@ details.nav-account > summary.nav-account-header:focus-visible {
   display: block;
   margin-top: 2px;
   color: var(--text);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.4;
 }
 .payload-rendered tr.field-row .fr-meta {
   display: block;
   font-family: ui-monospace, 'SF Mono', Menlo, monospace;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .toolbar-checkbox {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
   cursor: pointer;
 }
@@ -2883,7 +2855,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
   margin-top: -2px;
 }
 .status-legend .legend-pill {
-  font-size: 9px;
+  font-size: 12px;
   padding: 1px 4px;
   margin: 0;
   cursor: help;
@@ -3066,7 +3038,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
 .payload-rendered th .col-guidance {
   display: block;
   margin-top: 2px;
-  font-size: 9.5px;
+  font-size: 12px;
   font-weight: 400;
   color: var(--text-muted);
   text-transform: none;
@@ -3095,7 +3067,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
 }
 .linked-btn {
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   padding: 3px 10px;
   border: 1px solid var(--accent);
@@ -3131,12 +3103,12 @@ details.nav-account > summary.nav-account-header:focus-visible {
   margin-inline-start: 8px;
   padding: 2px 8px;
   border-inline-start: 1px dashed var(--border);
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-muted);
   float: none;
 }
 .toolbar-legend .legend-pill {
-  font-size: 9px;
+  font-size: 12px;
   padding: 1px 4px;
   margin: 0;
   cursor: help;
@@ -3156,7 +3128,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
 .toolbar-legend .legend-text {
   margin-inline-end: 6px;
   margin-inline-start: 2px;
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.02em;
 }
 .toolbar-legend .legend-text:last-child {
@@ -3172,9 +3144,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
   gap: 6px;
 }
 .control-advanced > summary {
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 12px;
   color: var(--text-muted);
   padding: 2px 6px;
   border: 1px solid var(--border);
@@ -3195,7 +3165,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
 }
 .control-advanced .seed-reset {
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   padding: 3px 8px;
   border: 1px solid var(--border-strong);
   border-radius: 3px;
@@ -3245,8 +3215,6 @@ details.nav-account > summary.nav-account-header:focus-visible {
   margin: 0 0 6px 0;
   font-size: 12px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--accent);
 }
 .info-popover p {
@@ -3266,7 +3234,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
   margin-bottom: 0;
 }
 .info-popover code {
-  font-size: 11px;
+  font-size: 12px;
   padding: 1px 4px;
   background: var(--bg-soft);
   border-radius: 3px;
@@ -3282,7 +3250,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
    JS state once the user picks a bucket (or hits ×). */
 .welcome-cards {
   background: var(--bg-soft);
-  border: 1px solid var(--accent);
+  border: 1px solid var(--border);
   border-radius: 6px;
   padding: 14px 16px;
   margin: 12px;
@@ -3293,13 +3261,6 @@ details.nav-account > summary.nav-account-header:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-}
-.welcome-eyebrow {
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-weight: 700;
-  color: var(--accent);
 }
 .welcome-dismiss {
   font: inherit;
@@ -3315,8 +3276,8 @@ details.nav-account > summary.nav-account-header:focus-visible {
   color: var(--accent);
 }
 .welcome-title {
-  margin: 4px 0 10px;
-  font-size: 15px;
+  margin: 0 0 10px;
+  font-size: 16px;
 }
 .welcome-grid {
   display: grid;
@@ -3333,9 +3294,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
   gap: 6px;
 }
 .welcome-card-label {
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 12px;
   color: var(--text-muted);
   font-weight: 700;
 }
@@ -3384,14 +3343,12 @@ details.nav-account > summary.nav-account-header:focus-visible {
   border-radius: 4px 4px 0 0;
 }
 .uw-strip-eyebrow {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 12px;
   font-weight: 700;
   color: var(--accent);
 }
 .uw-strip-guard {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--danger-fg);
   background: var(--danger-bg);
   border: 1px solid var(--danger-border);
@@ -3401,7 +3358,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
 .uw-strip-jump {
   margin-inline-start: auto;
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   padding: 3px 10px;
   border: 1px solid var(--accent);
@@ -3430,9 +3387,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
   gap: 2px;
 }
 .uw-strip-title {
-  font-size: 9.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 12px;
   font-weight: 700;
   color: var(--text-muted);
 }
@@ -3444,7 +3399,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
   line-height: 1.1;
 }
 .uw-strip-sub {
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--text-muted);
   line-height: 1.3;
 }
@@ -3476,17 +3431,15 @@ details.nav-account > summary.nav-account-header:focus-visible {
   padding: 6px 12px;
   background: var(--bg);
   border-bottom: 1px solid var(--border);
-  font-size: 10px;
+  font-size: 12px;
 }
 .find-corpus-label {
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--text-muted);
   margin-inline-end: 4px;
   font-weight: 600;
 }
 .find-corpus-tag {
-  font-size: 10px;
+  font-size: 12px;
   padding: 1px 6px;
   border: 1px solid var(--border-strong);
   border-radius: 999px;
@@ -3515,12 +3468,6 @@ details.nav-account > summary.nav-account-header:focus-visible {
   border-style: solid;
   background: var(--bg);
 }
-.builder-cta-help {
-  margin: 6px 0 0;
-  font-size: 11px;
-  color: var(--text-muted);
-  line-height: 1.35;
-}
 .persona-card.is-custom {
   border-style: dashed;
 }
@@ -3528,10 +3475,8 @@ details.nav-account > summary.nav-account-header:focus-visible {
   display: inline-block;
   margin-inline-start: 6px;
   padding: 1px 6px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   background: var(--bg);
   color: var(--text-muted);
   border: 1px solid var(--border-strong);
@@ -3593,8 +3538,6 @@ details.nav-account > summary.nav-account-header:focus-visible {
 .builder-section {
   margin: 16px 0 8px;
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   color: var(--text-muted);
   font-weight: 600;
 }
@@ -3615,7 +3558,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
 }
 .builder-row-help {
   grid-column: 2;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
   line-height: 1.4;
   margin-top: -4px;
@@ -3664,9 +3607,9 @@ details.nav-account > summary.nav-account-header:focus-visible {
   padding: 6px 14px;
   font-size: 13px;
   font-weight: 600;
-  border: 1px solid var(--text);
-  background: var(--text);
-  color: var(--bg);
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--mandatory-fg);
   border-radius: 3px;
   cursor: pointer;
 }
@@ -3688,7 +3631,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
 .nav-endpoint-meter {
   margin-inline-start: auto;
   padding-inline-start: 8px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -3697,11 +3640,9 @@ details.nav-account > summary.nav-account-header:focus-visible {
   font-size: 12px;
 }
 .insurance-list-summary {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
   margin-bottom: 8px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 .insurance-record {
   border: 1px solid var(--border);
@@ -3712,6 +3653,9 @@ details.nav-account > summary.nav-account-header:focus-visible {
 }
 .insurance-record:last-child {
   margin-bottom: 0;
+}
+.payload-body {
+  container: payload / inline-size;
 }
 /* Shared field-tree renderer — used by both insurance and ATM record views.
    Selectors renamed from `.insurance-*` to `.field-tree*` so the same
@@ -3726,7 +3670,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
      space — without it, word-break: break-word on .field-tree-value
      makes the column's min-content 1 char wide and deeply-nested string
      arrays (Permissions[]) break per character. */
-  grid-template-columns: minmax(140px, fit-content(220px)) minmax(0, 1fr);
+  grid-template-columns: fit-content(220px) minmax(0, 1fr);
   column-gap: 16px;
   row-gap: 4px;
   align-items: baseline;
@@ -3746,11 +3690,11 @@ details.nav-account > summary.nav-account-header:focus-visible {
 }
 .field-tree-label .field-name {
   font-family: ui-monospace, 'SF Mono', Menlo, monospace;
-  font-size: 11px;
+  font-size: 12px;
 }
 .field-tree-label .field-format,
 .field-tree-label .field-enum {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-muted);
   font-family: ui-monospace, 'SF Mono', Menlo, monospace;
   font-weight: 400;
@@ -3758,7 +3702,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
 .field-tree-value {
   margin: 0;
   font-family: ui-monospace, 'SF Mono', Menlo, monospace;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text);
   word-break: break-word;
 }
@@ -3781,11 +3725,10 @@ details.nav-account > summary.nav-account-header:focus-visible {
   align-items: baseline;
 }
 .field-tree-array-row .array-index {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-muted);
   font-family: ui-monospace, 'SF Mono', Menlo, monospace;
 }
-
 /* Phase 2.3 — ATM Locator picker rail. Replaces the persona library when
    the ATM domain is active (`.persona-pane.is-atm`). Suppresses the
    segment / JTBD / stress / footer rails that are persona-shaped, and
@@ -3825,7 +3768,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
   outline-offset: 1px;
 }
 .atm-filter-count {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-muted);
   font-family: ui-monospace, 'SF Mono', Menlo, monospace;
 }
@@ -3843,8 +3786,8 @@ details.nav-account > summary.nav-account-header:focus-visible {
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: auto auto;
   grid-template-areas:
-    'id status'
-    'where status';
+    'where status'
+    'id id';
   gap: 2px 8px;
   padding: 8px 10px;
   border-radius: 6px;
@@ -3858,50 +3801,40 @@ details.nav-account > summary.nav-account-header:focus-visible {
   background: var(--bg-hover, rgba(0, 0, 0, 0.04));
 }
 .atm-row.is-active {
-  background: var(--bg-selected, rgba(0, 80, 200, 0.08));
-  border-color: var(--border-active, rgba(0, 80, 200, 0.4));
+  background: var(--accent-soft);
+  border-color: var(--accent);
 }
 .atm-row-id {
   grid-area: id;
   font-family: ui-monospace, 'SF Mono', Menlo, monospace;
-  font-size: 11px;
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: 12px;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
 }
 .atm-row-where {
   grid-area: where;
-  font-size: 11px;
-  color: var(--text-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
 }
 .atm-row-status {
   grid-area: status;
-  align-self: center;
-  font-size: 10px;
-  font-weight: 500;
-  padding: 2px 6px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  white-space: nowrap;
+  font-size: 12px;
+  color: var(--text-muted);
 }
-.atm-row-status-available {
-  background: rgba(16, 160, 80, 0.12);
-  border-color: rgba(16, 160, 80, 0.4);
-  color: rgb(16, 130, 70);
-}
-.atm-row-status-undermaintenance {
-  background: rgba(220, 150, 0, 0.12);
-  border-color: rgba(220, 150, 0, 0.4);
-  color: rgb(170, 110, 0);
+/* Only the ATMs that need attention get a badge. */
+.atm-row-status-undermaintenance,
+.atm-row-status-unavailable {
+  align-self: start;
+  padding: 0 6px;
+  border-radius: 4px;
+  border: 1px solid var(--caution-border);
+  background: var(--caution-bg);
+  color: var(--caution-fg);
 }
 .atm-row-status-unavailable {
-  background: rgba(200, 60, 60, 0.12);
-  border-color: rgba(200, 60, 60, 0.4);
-  color: rgb(170, 50, 50);
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger-fg);
 }
 .atm-empty {
   font-size: 12px;
@@ -3931,7 +3864,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
 }
 .atm-overview-line-muted {
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 .atm-overview-hint {
   margin: 4px 0 0;
@@ -3966,7 +3899,7 @@ details.nav-account > summary.nav-account-header:focus-visible {
    Goal: each `name  value` pair reads as a clean horizontal line with
    enough vertical rhythm to scan top-down. */
 .atm-payload .field-tree {
-  grid-template-columns: minmax(180px, fit-content(260px)) minmax(0, 1fr);
+  grid-template-columns: fit-content(260px) minmax(0, 1fr);
   column-gap: 20px;
   row-gap: 10px;
   align-items: first baseline;
@@ -3982,15 +3915,55 @@ details.nav-account > summary.nav-account-header:focus-visible {
    fields (ATMId, Location, Availability, Services…) read as separate
    lines rather than a wall of text. Nested .field-tree (children of
    complex fields) keep their dotted-left rail without dividers. */
+.atm-record > .field-tree {
+  align-items: start;
+  column-gap: 0;
+  row-gap: 0;
+}
 .atm-record > .field-tree > dt,
 .atm-record > .field-tree > dd {
-  padding-bottom: 10px;
-  border-bottom: 1px dotted var(--border);
+  padding-block: 8px;
+  border-top: 1px dotted var(--border);
 }
-.atm-record > .field-tree > dt:last-of-type,
-.atm-record > .field-tree > dd:last-of-type {
-  border-bottom: 0;
-  padding-bottom: 0;
+.atm-record > .field-tree > dt {
+  align-self: stretch;
+  align-content: flex-start;
+  padding-inline-end: 20px;
+}
+.atm-record > .field-tree > dt:first-of-type,
+.atm-record > .field-tree > dd:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+/* Short of room, the value goes under its name so neither breaks mid-word.
+   The pane decides, not the screen: it is narrow on a laptop too. */
+@container payload (max-width: 720px) {
+  .payload-body dl.field-tree .field-tree {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 2px;
+  }
+  .payload-body dl.field-tree .field-tree > dd {
+    margin-bottom: 8px;
+  }
+}
+@container payload (max-width: 460px) {
+  .payload-body dl.field-tree {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 2px;
+  }
+  .payload-body dl.field-tree > dd {
+    margin-bottom: 8px;
+  }
+}
+@container payload (max-width: 460px) {
+  .atm-record > .field-tree > dt {
+    padding: 8px 0 2px;
+  }
+  .atm-record > .field-tree > dd {
+    margin-bottom: 0;
+    padding: 0 0 8px;
+    border-top: 0;
+  }
 }
 
 /* Phase R4 — Logo column. Present only when the enriched-view toggle is
@@ -4044,4 +4017,17 @@ details.nav-account > summary.nav-account-header:focus-visible {
 [dir='rtl'] .builder-close {
   right: auto;
   left: 12px;
+}
+
+/* The toolbar legend spells out M / O / C above the payload on wide screens;
+   the bare-letter copy on the field pane only serves the slide-over. */
+@media (min-width: 1100px) {
+  .field-detail > .pane-header .status-legend {
+    display: none;
+  }
+}
+
+/* The ATM directory has no optional-field probes, so no coverage to show. */
+body.is-atm-domain .coverage {
+  display: none;
 }

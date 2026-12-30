@@ -33,6 +33,16 @@ export function createInsurance(deps) {
     renderInsuranceCoverage();
   }
 
+  // Long paths wrap after a slash, never inside a word.
+  function endpointLabel(ep) {
+    const label = el('span', { class: 'nav-endpoint-label' });
+    ep.split('/').forEach((part, i) => {
+      if (i > 0) label.append(i > 1 ? document.createElement('wbr') : '', '/');
+      label.append(part);
+    });
+    return label;
+  }
+
   function renderInsuranceNavigator() {
     const nav = document.getElementById('nav-tree');
     if (!nav) return;
@@ -59,7 +69,7 @@ export function createInsurance(deps) {
             track('endpoint_nav', { endpoint: ep, domain: state.domain });
           },
         },
-        el('span', { class: 'nav-endpoint-label', text: ep }),
+        endpointLabel(ep),
       );
       if (cov.total > 0) {
         const meter = el('span', {

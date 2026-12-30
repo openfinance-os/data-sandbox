@@ -133,7 +133,7 @@ function renderJsonPreview(bundle, domainEntry) {
   note.style.cssText = 'color:var(--text-muted);font-size:12px;padding:8px 12px;margin:0';
   body.appendChild(note);
   const pre = document.createElement('pre');
-  pre.style.cssText = 'padding:12px;font-size:11px;overflow:auto;margin:0';
+  pre.style.cssText = 'padding:12px;font-size:12px;overflow:auto;margin:0';
   pre.textContent = JSON.stringify(bundle, null, 2);
   body.appendChild(pre);
 }

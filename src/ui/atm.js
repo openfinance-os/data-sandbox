@@ -23,11 +23,17 @@
 import { leafFields } from '../shared/spec-helpers.js';
 import { syncViewTabs } from '../shared/dom.js';
 import { renderFieldTree } from './field-tree.js';
+import { setPhoneAtm } from './phone-layout.js';
 import { track } from '../analytics.js';
 // `track` is imported for the endpoint_nav event below (already in
 // ALLOWED_EVENTS); ATM-specific selection is intentionally NOT instrumented
 // to keep the EXP-21 allowlist tight — add when there's a clear research
 // question that needs it.
+
+function atmPlace(atm) {
+  const { DistrictName, TownName } = atm.Location?.PostalAddress ?? {};
+  return [DistrictName, TownName].filter(Boolean).join(', ') || atm.ATMId;
+}
 
 export function createAtm(deps) {
   const { state, el, syncControls, pushPermalink } = deps;
@@ -103,8 +109,8 @@ export function createAtm(deps) {
   }
 
   // ATM picker — replaces the persona library. Filter input + scrollable
-  // list keyed on ATMId. Each row shows ATMId, district + town, availability
-  // status chip. Click selects the ATM; the selection is round-tripped via
+  // list keyed on ATMId. Each row shows district + town, ATMId and
+  // availability. Click selects the ATM; the selection is round-tripped via
   // ?atm=<ATMId> in the URL.
   function renderAtmPicker() {
     const host = document.getElementById('persona-list');
@@ -121,7 +127,7 @@ export function createAtm(deps) {
       class: 'atm-filter-input',
       attrs: {
         type: 'search',
-        placeholder: 'Filter by ATMId, district, town…',
+        placeholder: 'ATM ID or place',
         'aria-label': 'Filter ATMs',
       },
     });
@@ -161,6 +167,9 @@ export function createAtm(deps) {
       return;
     }
 
+    const current = atms.find((a) => a.ATMId === state.atmId);
+    setPhoneAtm(current ? atmPlace(current) : '');
+
     const list = el('div', { class: 'atm-list' });
     for (const atm of matches) {
       const isActive = atm.ATMId === state.atmId;
@@ -180,21 +189,16 @@ export function createAtm(deps) {
           pushPermalink();
         },
       });
-      row.appendChild(el('span', { class: 'atm-row-id', text: atm.ATMId }));
-      const where =
-        [atm.Location?.PostalAddress?.DistrictName, atm.Location?.PostalAddress?.TownName]
-          .filter(Boolean)
-          .join(' · ') || '—';
-      row.appendChild(el('span', { class: 'atm-row-where', text: where }));
+      row.appendChild(el('span', { class: 'atm-row-where', text: atmPlace(atm) }));
+      // Availability is optional, so an ATM without it is unknown, not normal.
       const status = atm.Availability?.Status;
-      if (status) {
-        row.appendChild(
-          el('span', {
-            class: `atm-row-status atm-row-status-${status.toLowerCase()}`,
-            text: status,
-          }),
-        );
-      }
+      row.appendChild(
+        el('span', {
+          class: `atm-row-status atm-row-status-${(status ?? 'unknown').toLowerCase()}`,
+          text: status ?? 'No status',
+        }),
+      );
+      row.appendChild(el('span', { class: 'atm-row-id', text: atm.ATMId }));
       list.appendChild(row);
     }
     host.appendChild(list);
@@ -286,6 +290,7 @@ export function restorePersonaPaneChrome() {
   const pane = document.querySelector('.persona-pane');
   if (!pane) return;
   pane.classList.remove('is-atm');
+  setPhoneAtm(null);
   const header = pane.querySelector('.pane-header .pane-header-text');
   if (header) header.textContent = 'Persona library';
   const rail = pane.querySelector('.pane-rail .pane-rail-label');
