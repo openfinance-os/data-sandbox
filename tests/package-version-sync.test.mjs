@@ -42,6 +42,15 @@ describe('distribution package version sync', () => {
     expect(readJsonVersion('packages/sandbox-mcp/package.json')).toBe(rootVersion);
   });
 
+  it('the MCP registry entry matches the root version and the registry limits', () => {
+    const entry = JSON.parse(
+      fs.readFileSync(path.join(repoRoot, 'packages/sandbox-mcp/server.json'), 'utf8'),
+    );
+    expect(entry.version).toBe(rootVersion);
+    expect(entry.description.length).toBeLessThanOrEqual(100);
+    expect(entry.title.length).toBeLessThanOrEqual(100);
+  });
+
   it('PyPI pyproject.toml matches the root version', () => {
     const toml = fs.readFileSync(
       path.join(repoRoot, 'packages/sandbox-fixtures-py/pyproject.toml'),

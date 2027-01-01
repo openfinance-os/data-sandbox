@@ -1,0 +1,19 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.openfinance-os/data-sandbox",
+  "title": "Open Finance Data Sandbox",
+  "description": "Synthetic UAE Open Finance data: bank accounts, insurance and ATMs for fictional customers.",
+  "version": "0.1.0",
+  "websiteUrl": "https://openfinance-os.org/data-sandbox/mcp/",
+  "repository": {
+    "url": "https://github.com/openfinance-os/data-sandbox",
+    "source": "github",
+    "subfolder": "packages/sandbox-mcp"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.openfinance-os.org/mcp"
+    }
+  ]
+}
